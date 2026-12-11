@@ -20,7 +20,7 @@ async def main():
   async with async_playwright() as p:
     b=await p.chromium.launch();pg=await b.new_page(viewport={'width':1280,'height':900})
     errs=[];pg.on('pageerror',lambda e:errs.append(str(e)))
-    await pg.goto('file:///home/claude/ski/_t.html');await pg.wait_for_timeout(300)
+    await pg.goto('http://localhost:8765/_t.html');await pg.wait_for_timeout(300)
     for c in CC:
       for sn,st in SC.items():
         s=dict(lv='int',sp='ski',gear='rent',fx='0',days=None,bd='')
@@ -28,7 +28,7 @@ async def main():
         bag=s.pop('bag',True);s['bag']=bag
         if s['days'] is None: s.pop('days')
         await pg.evaluate("s=>localStorage.setItem('skiFinder.v1',JSON.stringify(s))",s)
-        await pg.reload();await pg.wait_for_timeout(700)
+        await pg.reload();await pg.wait_for_timeout(1100)
         r=await pg.evaluate("""()=>{const out={txtBad:null,cards:[]};const T=document.body.innerText;const m=T.match(/.{0,40}(NaN|undefined|Infinity|\\bnull\\b|\\[object).{0,40}/);if(m)out.txtBad=m[0];
           const q=window.__X.readQ();out.q={ad:q.ad,kd:q.kd,n:q.n,dep:new Date(q.dep.getTime()-q.dep.getTimezoneOffset()*6e4).toISOString().slice(0,10)};
           const list=window.__X.evalAll(q).slice?window.__X.evalAll(q):[];
