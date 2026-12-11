@@ -2,6 +2,10 @@
 
 מוצא חופשות סקי ומשווה מחירים ודילים של חברות סקי ישראליות.
 
+**האתר:** https://amitzomer12.github.io/zdadski/ · **ב-Claude:** https://claude.ai/artifact/2CojMkDdoxjG8nFpR4XEVu
+
+התיקייה docs/ היא האתר, ו-app/ היא אותו עותק. כל עדכון מתפרסם בשני המקומות יחד.
+
 אפליקציה לסגירה עצמאית של חופשת סקי מישראל, ולהשוואה בין חבילה של חברת נופש לבין מה שהיה עולה לסגור אותה לבד.
 
 האפליקציה עצמה רצה כ-artifact ב-Claude: https://claude.ai/artifact/2CojMkDdoxjG8nFpR4XEVu
