@@ -293,7 +293,7 @@ const GW={
 const GWT={d:'טיסה ישירה'};
 const CN={BG:'בולגריה',GE:'גאורגיה',FR:'צרפת',AT:'אוסטריה',IT:'איטליה',CH:'שווייץ',AD:'אנדורה',RO:'רומניה',PL:'פולין',SK:'סלובקיה',RS:'סרביה'};
 const AGW={BG:4500,GE:4500,IT:6000,AT:7500,FR:8000,AD:5800,CH:9000,RO:4000,PL:4000,SK:4500,RS:4000};
-const SD={tignes:1799,valgardena:1449,cortina:1449,tonale:1599,lesarcs:1499,flaine:1099,mayrhofen:1549,bansko:1399,borovets:1399,valthorens:1449,ischgl:1999,gudauri:1129,andorra:1349,stanton:1849};
+const SD={tignes:1799,valgardena:1449,tonale:1599,lesarcs:1499,mayrhofen:1549,bansko:1399,valthorens:1449,ischgl:1999,gudauri:1129,andorra:1349,stanton:1849};
 const FOOD={BG:70,GE:70,FR:140,AT:130,IT:110,AD:110,CH:170,RO:70,PL:75,SK:80,RS:70};
 // g:[iata,hours,transfer EUR pp RT] apt:₪/night for 4 (fallback), h3/h4:₪ pp/night half board (fallback), pass:6-day EUR, pk:source, rent:EUR/day
 const R=[
@@ -349,7 +349,7 @@ const dowD=d=>[.95,.92,.92,.95,1.1,1.1,1][d.getDay()];
 const dowR=d=>[1.08,.95,.95,.95,1,1,1.08][d.getDay()];
 function snowDay(r,d){const s=sd(d);if(s<r.op||s>r.cl)return 0;const b=s<1201?30:s<1216?45:s<1301?62:s<1401?85:s<1501?95:s<1516?88:s<1601?74:s<1616?55:38;const alt=(r.lo+r.hi)/2;let v=b+(alt-1900)/70*(.6+(100-b)/40)+(r.gl&&(s<1216||s>1600)?10:0);return Math.max(5,Math.min(99,Math.round(v)))}
 function snow(r,dep,days){let t=0,closed=0;for(let i=1;i<=days;i++){const v=snowDay(r,add(dep,i));if(!v)closed++;t+=v}return{v:Math.round(t/days),closed}}
-let LIVE=null,SCAN=null,lastList=[];
+let LIVE=null,SCAN=null,lastList=[],CAL={};
 const LC=/Wizz|Bluebird|Ryanair|easyJet/i;
 function liveFl(code,dep){const L=LIVE&&LIVE.fl&&LIVE.fl[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const s0=D(L.s),i=Math.round((dep-s0)/864e5);if(i<-3||i>L.arr.length+2)return null;if(L.arr[i]>0)return{p:L.arr[i],d:dep,exact:true};for(let k=1;k<=4;k++)for(const j of[i-k,i+k])if(L.arr[j]>0)return{p:L.arr[j],d:add(s0,j),exact:false};return null}
 function flInfo(code){const L=LIVE&&LIVE.fl&&LIVE.fl[code];return L?L.f.map(x=>{const a=x.split('|');return{p:+a[0],air:a[1],dep:a[2],arr:a[3],dur:a[4],nobin:a[5]=='1'}}):[]}
@@ -395,7 +395,7 @@ function cost(r,q,dep,tier,sxo){
  let am=0;for(let i=0;i<n;i++)am+=aM(add(dep,i),r);am/=n;
  const sea=(.45+.35*am+.2*(fM(dep)+fM(ret))/2);
  let agA,agSrc;if(SD[r.id]){agA=SD[r.id]*X*(.4+.6*n/7)*Math.max(1,sea/.86);agSrc='לפי מחיר סקי דיל'}else{agA=AGW[r.c]*(.4+.6*n/7)*sea;agSrc='הערכה'}
- const ag=agA*(A+.8*K);
+ let ag=agA*(A+.8*K);if(CAL[r.c]&&!SD[r.id]){ag=(tot/P+CAL[r.c].m*n/7)*(A+.8*K);agSrc=`לפי ${CAL[r.c].n} הצעות אמיתיות של חברות ב${CN[r.c]}`}
  return{agSrc,parts,tot,pp:tot/P,ag,agpp:ag/P,gw:best,fr,ret,stLive,stExact,pick,thin:pick&&pick.t<4}
 }
 
@@ -599,6 +599,9 @@ function diyFor(o,sx){const X=+$('fxr').value||3.58;RATE.EUR=X;RATE.USD=X/1.087;
  if(o.board=='bb'){const t1=cost(r,q,dep,1,sx);ps[2]=Math.min(ps[2],t1.parts[2]*1.15)}
  const tS=ps.reduce((a,b)=>a+b,0),tC=pc.reduce((a,b)=>a+b,0),ag=(o.price||0)*(RATE[o.cur]||1)*(o.basis=='total'?1:pax);
  return{r,n,pax,ps,pc,tS,tC,ag,same,tier}}
+function computeCal(){const g={};const all=[...MKT.map(m=>({...m,pax:2,basis:'pp'})),...OFFERS.filter(o=>o.id!='draft'&&o.price>0)];
+ CAL={};for(const o of all){const r=R.find(x=>x.id==o.r);if(!r||!o.dep||!o.ret)continue;if(Math.round((D(o.ret)-D(o.dep))/864e5)<5)continue;let d;try{d=diyFor(o,null)}catch(e){continue}if(!d.tS||!d.ag)continue;(g[r.c]=g[r.c]||[]).push((d.ag-d.tS)/d.pax*7/d.n)}
+ for(const [c,a] of Object.entries(g)){if(a.length<2)continue;a.sort((x,y)=>x-y);const med=a.length%2?a[a.length>>1]:(a[a.length/2-1]+a[a.length/2])/2;CAL[c]={m:Math.max(-3000,Math.min(4000,med)),n:a.length}}}
 function renderMkt(){const rows=MKT.map((m,i)=>{const d=diyFor(m,null);const per=d.ag/d.pax,self=d.tS/d.pax,diff=per-self;
  const inc=['טיסה',m.tr?'העברות':'',`${d.n} לילות, ${BOARDN[m.board]}`,m.pass?`סקי פס ${m.pass} ימים`:'',m.rent?`ציוד ${m.rent} ימים`:''].filter(Boolean).join(' · ');
  return `<tr><td data-l="חברה"><b>${esc(m.co)}</b>${m.src?` <a href="${m.src}" target="_blank" rel="noopener">מקור</a>`:''}</td><td data-l="יעד ומלון">${d.r.n}${m.h?` · ${esc(m.h)}`:''}</td><td data-l="תאריכים" class="n">${m.nodate?'תאריכים לפי בחירה':`${fd(D(m.dep))}–${fd(D(m.ret))}`}</td><td data-l="מה כלול" style="grid-column:1/-1">${inc}</td><td data-l="מחיר החברה לאדם" class="n">${nis(per)}<br><small>${m.price.toLocaleString()} ${m.cur=='EUR'?'€':m.cur=='USD'?'$':'₪'}</small></td><td data-l="לבד, אותו דבר" class="n">${nis(self)}</td><td data-l="הפרש לאדם" class="n" style="color:${diff>0?'var(--good)':'var(--bad)'}">${diff>0?'לבד זול ב-'+nis(diff):'החבילה זולה ב-'+nis(-diff)}</td><td><button type="button" class="act ghost" data-mk="${i}" style="height:34px">לבדיקה</button></td></tr>`}).join('');
@@ -640,7 +643,7 @@ function renderOffer(){
 }
 async function ofLoad(){try{if(DBX){const sn=await DBX.collection('offers').get();const saved=sn.docs.map(d=>d.data()).filter(x=>x&&x.id);OFFERS=[EXAMPLE,...saved.filter(x=>x.id!='draft')];}
  else{const ls=JSON.parse(localStorage.getItem(KEY+'.offers')||'[]');OFFERS=[EXAMPLE,...ls]}}catch(e){}ofList();ofToForm(OFFERS.find(x=>x.id==OFSEL)||EXAMPLE);renderOffer()}
-async function ofSave(){const o=ofFromForm();if(o.id=='draft'){o.id='o'+Date.now().toString(36);OFSEL=o.id}const i=OFFERS.findIndex(x=>x.id==o.id);if(i>=0)OFFERS[i]=o;else OFFERS.push(o);ofList();$('ofScanSt').textContent='נשמר.';
+async function ofSave(){const o=ofFromForm();if(o.id=='draft'){o.id='o'+Date.now().toString(36);OFSEL=o.id}const i=OFFERS.findIndex(x=>x.id==o.id);if(i>=0)OFFERS[i]=o;else OFFERS.push(o);ofList();$('ofScanSt').textContent='נשמר. האפליקציה לומדת מההצעה הזו.';
  try{if(DBX)await DBX.doc('offers/'+o.id).set(o);else localStorage.setItem(KEY+'.offers',JSON.stringify(OFFERS.slice(1)))}catch(e){$('ofScanSt').textContent='לא נשמר: '+String(e&&e.code||e)}}
 async function ofDel(){if(OFSEL=='draft'){ofToForm(EXAMPLE);renderOffer();return}OFFERS=OFFERS.filter(x=>x.id!=OFSEL);try{if(DBX)await DBX.doc('offers/'+OFSEL).delete();else localStorage.setItem(KEY+'.offers',JSON.stringify(OFFERS.slice(1)))}catch(e){}OFSEL='draft';ofList();ofToForm(EXAMPLE);renderOffer()}
 $('ofList').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;const id=b.dataset.id;
@@ -683,6 +686,7 @@ function render(){
  const q=readQ();
  renderOffer();renderMkt();
  try{localStorage.setItem(KEY,JSON.stringify({dep:$('dep').value,ret:$('ret').value,ad:$('ad').value,kd:$('kd').value,lv:$('lv').value,pr:$('pr').value,fx:$('fx').value,bd:$('bd').value,fxr:$('fxr').value,bag:$('bag').checked,days:$('days').value,cc2:[...countries],added:[...added]}))}catch(e){}
+ if(!render._cal){render._cal=1;try{computeCal()}catch(e){};render._cal=0}
  const list=evalAll(q);lastList=list;watchKey(q);
  if(!list.length){$('res').innerHTML='<p>לא נבחרה אף מדינה.</p>';$('tips').innerHTML='';$('strip').innerHTML='';$('lbls').innerHTML='';$('cmp').innerHTML='';return}
  if(!focus||!list.find(x=>x.r.id==focus))focus=list[0].r.id;
