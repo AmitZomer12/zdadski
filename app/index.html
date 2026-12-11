@@ -87,7 +87,7 @@ a{color:var(--blue2)}
 .fxbtn{flex:none;font:500 14px Heebo,sans-serif;height:44px;padding:0 12px;border-radius:9px;border:1px solid #ffd23f;background:transparent;color:#ffd23f;cursor:pointer}
 .fxnote{font-size:12px;color:#cfe2f6;min-height:14px}
 .form .chk{flex-direction:row;align-items:center;gap:10px;align-self:end;min-height:44px}
-.form .chk input{width:24px;height:24px;accent-color:#ffd23f}
+.form .chk input{width:24px;height:24px;flex:none;margin:0;accent-color:#ffd23f}
 .how{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:6px 14px;margin:10px 0 0;padding:0;list-style:none;counter-reset:h}
 .how li{counter-increment:h;font-size:13px;color:#e4effa;display:flex;gap:8px;align-items:flex-start}
 .how li::before{content:counter(h);flex:none;width:20px;height:20px;border-radius:50%;background:#ffd23f;color:#0d1b2a;font:700 12px/20px Rubik,sans-serif;text-align:center}
@@ -122,12 +122,12 @@ a{color:var(--blue2)}
       <label>רמה<select id="lv"><option value="beg">מתחילים</option><option value="int" selected>בינוניים</option><option value="adv">מתקדמים</option><option value="fam">משפחה עם ילדים</option></select></label>
       <label>מה הכי חשוב<select id="pr"><option value="0">הכי זול (דירה זולה)</option><option value="1">דירה טובה ליד המסלול</option><option value="2" selected>מלון חצי פנסיון</option><option value="3">מלון מוביל, כמו בחבילה מוכנה</option></select></label>
       <label>גמישות בתאריכים<select id="fx"><option value="0">אין</option><option value="3">±3 ימים</option><option value="7" selected>±7 ימים</option><option value="14">±14 ימים</option></select></label>
-      <label>תקציב לאדם לכל החופשה (₪)<input type="number" id="bd" min="0" step="250" placeholder="ללא הגבלה" inputmode="numeric"></label>
+      <label>תקציב לאדם (₪)<input type="number" id="bd" min="0" step="250" placeholder="ללא הגבלה" inputmode="numeric"></label>
       <label>שער יורו (₪)<span class="fxrow"><input type="number" id="fxr" min="2" max="6" step="0.01" value="3.60"><button type="button" id="fxBtn" class="fxbtn" title="עדכן לשער העדכני">עדכן</button></span><small id="fxNote" class="fxnote"></small></label>
       <label>גולשים ב<select id="sp"><option value="ski">סקי</option><option value="sb">סנובורד</option><option value="mix">גם וגם</option></select></label>
       <label>ציוד<select id="gear"><option value="rent">שוכרים באתר</option><option value="own">מביאים ציוד משלנו בטיסה</option></select></label>
       <label class="chk"><input type="checkbox" id="bag" checked><span>מזוודה 20 ק"ג לכל נוסע</span></label>
-      <label class="chk"><input type="checkbox" id="conn"><span>כולל טיסות עם עצירה (אם זה חוסך ₪300 לאדם או יותר, או כשאין טיסה ישירה)</span></label>
+      <label class="chk" title="נכנס לחישוב רק אם זה חוסך ₪300 לאדם או יותר, או כשאין טיסה ישירה ביום הזה"><input type="checkbox" id="conn"><span>גם טיסות עם עצירה, כשזה זול יותר</span></label>
       <div style="grid-column:1/-1"><div style="font-size:14px;color:#e4effa;margin-bottom:4px">מדינות</div><div class="chips" id="cc"></div><div class="morec" id="ccMore"></div></div>
       <div class="scanbox"><button type="button" id="scanBtn" class="scanbtn">חפש מחירים חיים לתאריכים האלה</button><span id="scanSt" class="scanst">בודק אם אפשר לסרוק מכאן…</span></div>
     </form>
