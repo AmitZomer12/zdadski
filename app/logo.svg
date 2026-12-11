@@ -1,0 +1,37 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0a3f7a"/>
+      <stop offset="1" stop-color="#1673c9"/>
+    </linearGradient>
+  <clipPath id="c"><rect width="256" height="256" rx="56"/></clipPath>
+  </defs>
+  <g clip-path="url(#c)">
+  <rect width="256" height="256" rx="56" fill="url(#sky)"/>
+  <!-- sun -->
+  <circle cx="190" cy="66" r="22" fill="#ffd23f"/>
+  <!-- mountains -->
+  <path d="M0 196 L78 98 L118 146 L160 88 L256 196 L256 256 L0 256 Z" fill="#ffffff"/>
+  <path d="M78 98 L96 121 L86 117 L78 128 L68 116 L60 121 Z" fill="#cfe3f5"/>
+  <path d="M160 88 L182 118 L170 113 L160 126 L150 112 L140 116 Z" fill="#cfe3f5"/>
+  <!-- carve trail -->
+  <path d="M28 222 C 80 238, 128 214, 158 186" fill="none" stroke="#9cc4ea" stroke-width="7" stroke-linecap="round"/>
+  <!-- snowboard -->
+  <g transform="rotate(-24 150 176)">
+    <rect x="96" y="168" width="110" height="18" rx="9" fill="#ffd23f" stroke="#0a3f7a" stroke-width="4"/>
+  </g>
+  <!-- rider -->
+  <g fill="#0a3f7a" stroke="#0a3f7a" stroke-linecap="round" stroke-linejoin="round">
+    <circle cx="164" cy="104" r="12" stroke="none"/>
+    <path d="M160 118 L150 146" stroke-width="14" fill="none"/>
+    <path d="M150 146 L134 172" stroke-width="11" fill="none"/>
+    <path d="M150 146 L170 160 L168 168" stroke-width="11" fill="none"/>
+    <path d="M158 124 L132 126" stroke-width="8" fill="none"/>
+    <path d="M160 124 L184 134" stroke-width="8" fill="none"/>
+  </g>
+  <!-- spray -->
+  <g fill="#ffffff">
+    <circle cx="96" cy="200" r="5"/><circle cx="84" cy="192" r="4"/><circle cx="104" cy="188" r="3.5"/><circle cx="74" cy="204" r="3"/>
+  </g>
+  </g>
+</svg>
