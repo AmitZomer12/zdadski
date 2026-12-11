@@ -25,6 +25,8 @@ a{color:var(--blue2)}
 .wrap{max-width:1240px;margin:0 auto;padding:0 max(4vw,16px)}
 .band{padding-block:clamp(14px,2.2vw,28px)}
 .nw{white-space:nowrap}
+.scroll{overflow-x:auto;max-width:100%}
+@media(max-width:640px){.mk thead{display:none}.mk tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.cmp.mk td{border:0;padding:1px 0;text-align:start}.mk td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}.mk td:empty{display:none}}
 .small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -70,7 +72,7 @@ a{color:var(--blue2)}
     <h1>מוצא חופשות סקי מישראל</h1>
     <p>האפליקציה עוזרת לסגור חופשת סקי לבד, או להשוות את המחיר של חבילה מחברת נופש למה שהיה עולה לסגור אותה לבד. טיסות ולינה לפי מחירים חיים שנסרקו; סקי פס, ציוד והעברות לפי הערכה.</p>
     <p class="livenote" id="liveNote">טוען מחירים חיים…</p>
-    <ol class="how"><li><b>מלאו</b> תאריכים, כמה נוסעים ומה חשוב לכם (דירה או מלון).</li><li><b>עברו</b> על היעדים המדורגים. בכל יעד לחצו על סוג הלינה כדי לראות פירוט, טיסות וקישורים להזמנה.</li><li><b>לחצו</b> "חפש מחירים חיים" כדי לקבל מחיר מדויק לתאריכים שלכם.</li><li><b>קיבלתם</b> הצעה מחברת נופש? העלו אותה למטה ותראו אם משתלם לסגור לבד.</li></ol>
+    <ol class="how"><li><span><b>מלאו</b> תאריכים, כמה נוסעים ומה חשוב לכם (דירה או מלון).</span></li><li><span><b>עברו</b> על היעדים המדורגים. בכל יעד לחצו על סוג הלינה כדי לראות פירוט, טיסות וקישורים להזמנה.</span></li><li><span><b>לחצו</b> "חפש מחירים חיים" כדי לקבל מחיר מדויק לתאריכים שלכם.</span></li><li><span><b>קיבלתם</b> הצעה מחברת נופש? העלו אותה למטה ותראו אם משתלם לסגור לבד.</span></li></ol>
     <form class="form" id="f" autocomplete="off">
       <label>יציאה<input type="date" id="dep" value="2027-01-17"></label>
       <label>חזרה<input type="date" id="ret" value="2027-01-24"></label>
@@ -218,7 +220,7 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 <section class="wrap band" style="padding-top:0" id="market">
   <h2>חבילות שחברות מוכרות עכשיו, מול סגירה עצמאית</h2>
   <p class="small">הצעות אמיתיות שמצאתי באתרי החברות ובכתבות (11.12.2026), מחיר לאדם בזוג. לכל הצעה חישבתי כמה יעלה לסגור לבד בדיוק את מה שכלול בה, באותם תאריכים. לחיצה על "לבדיקה" טוענת אותה להשוואה המפורטת למטה.</p>
-  <div class="scroll"><table class="cmp stack" id="mkt"></table></div>
+  <div class="scroll"><table class="cmp mk" id="mkt"></table></div>
 </section>
 
 <section class="wrap band" style="padding-top:0" id="offers">
@@ -599,7 +601,7 @@ function diyFor(o,sx){const X=+$('fxr').value||3.58;RATE.EUR=X;RATE.USD=X/1.087;
  return{r,n,pax,ps,pc,tS,tC,ag,same,tier}}
 function renderMkt(){const rows=MKT.map((m,i)=>{const d=diyFor(m,null);const per=d.ag/d.pax,self=d.tS/d.pax,diff=per-self;
  const inc=['טיסה',m.tr?'העברות':'',`${d.n} לילות, ${BOARDN[m.board]}`,m.pass?`סקי פס ${m.pass} ימים`:'',m.rent?`ציוד ${m.rent} ימים`:''].filter(Boolean).join(' · ');
- return `<tr><td><b>${esc(m.co)}</b>${m.src?` <a href="${m.src}" target="_blank" rel="noopener">מקור</a>`:''}</td><td>${d.r.n}${m.h?` · ${esc(m.h)}`:''}</td><td class="n">${m.nodate?'תאריכים לפי בחירה':`${fd(D(m.dep))}–${fd(D(m.ret))}`}</td><td>${inc}</td><td class="n">${nis(per)}<br><small>${m.price.toLocaleString()} ${m.cur=='EUR'?'€':m.cur=='USD'?'$':'₪'}</small></td><td class="n">${nis(self)}</td><td class="n" style="color:${diff>0?'var(--good)':'var(--bad)'}">${diff>0?'לבד זול ב-'+nis(diff):'החבילה זולה ב-'+nis(-diff)}</td><td><button type="button" class="act ghost" data-mk="${i}" style="height:34px">לבדיקה</button></td></tr>`}).join('');
+ return `<tr><td data-l="חברה"><b>${esc(m.co)}</b>${m.src?` <a href="${m.src}" target="_blank" rel="noopener">מקור</a>`:''}</td><td data-l="יעד ומלון">${d.r.n}${m.h?` · ${esc(m.h)}`:''}</td><td data-l="תאריכים" class="n">${m.nodate?'תאריכים לפי בחירה':`${fd(D(m.dep))}–${fd(D(m.ret))}`}</td><td data-l="מה כלול" style="grid-column:1/-1">${inc}</td><td data-l="מחיר החברה לאדם" class="n">${nis(per)}<br><small>${m.price.toLocaleString()} ${m.cur=='EUR'?'€':m.cur=='USD'?'$':'₪'}</small></td><td data-l="לבד, אותו דבר" class="n">${nis(self)}</td><td data-l="הפרש לאדם" class="n" style="color:${diff>0?'var(--good)':'var(--bad)'}">${diff>0?'לבד זול ב-'+nis(diff):'החבילה זולה ב-'+nis(-diff)}</td><td><button type="button" class="act ghost" data-mk="${i}" style="height:34px">לבדיקה</button></td></tr>`}).join('');
  $('mkt').innerHTML=`<thead><tr><th>חברה</th><th>יעד ומלון</th><th class="n">תאריכים</th><th>מה כלול</th><th class="n">מחיר החברה לאדם</th><th class="n">לבד, אותו דבר</th><th class="n">הפרש לאדם</th><th></th></tr></thead><tbody>${rows}</tbody>`}
 $('mkt').addEventListener('click',e=>{const b=e.target.closest('[data-mk]');if(!b)return;const m=MKT[+b.dataset.mk];
  const o={id:'m'+b.dataset.mk,name:`${m.co} · ${R.find(x=>x.id==m.r).n}`,r:m.r,dep:m.dep,ret:m.ret,pax:2,price:m.price,cur:m.cur,basis:'pp',board:m.board,stars:m.stars||3,pass:m.pass,rent:m.rent,fl:!!m.fl,ns:!!m.ns,bag:true,tr:!!m.tr,hotel:m.h};
