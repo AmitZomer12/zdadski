@@ -293,12 +293,12 @@ const GW={
  MUC:{n:'מינכן',b:1300,t:'d'},SZG:{n:'זלצבורג',b:1500,t:'d'},VRN:{n:'ורונה',b:1150,t:'d'},VCE:{n:'ונציה',b:600,t:'d'},
  BCN:{n:'ברצלונה',b:1300,t:'d'},ZRH:{n:'ציריך',b:1000,t:'d'},OTP:{n:'בוקרשט',b:480,t:'d'},KRK:{n:'קרקוב',b:450,t:'d'},BEG:{n:'בלגרד',b:1000,t:'d'}};
 const GWT={d:'טיסה ישירה'};
-const CN={BG:'בולגריה',GE:'גאורגיה',FR:'צרפת',AT:'אוסטריה',IT:'איטליה',CH:'שווייץ',AD:'אנדורה',RO:'רומניה',PL:'פולין',SK:'סלובקיה',RS:'סרביה'};
-const AGW={BG:4500,GE:4500,IT:6000,AT:7500,FR:8000,AD:5800,CH:9000,RO:4000,PL:4000,SK:4500,RS:4000};
+const CN={BG:'בולגריה',GE:'גאורגיה',FR:'צרפת',AT:'אוסטריה',IT:'איטליה',CH:'שווייץ',AD:'אנדורה',RO:'רומניה',PL:'פולין',SK:'סלובקיה',RS:'סרביה',ES:'ספרד',DE:'גרמניה'};
+const AGW={BG:4500,GE:4500,IT:6000,AT:7500,FR:8000,AD:5800,CH:9000,RO:4000,PL:4000,SK:4500,RS:4000,ES:6000,DE:6500};
 const SD={tignes:1799,valgardena:1449,tonale:1599,lesarcs:1499,mayrhofen:1549,bansko:1399,valthorens:1449,ischgl:1999,gudauri:1129,andorra:1349,stanton:1849};
-const FOOD={BG:70,GE:70,FR:140,AT:130,IT:110,AD:110,CH:170,RO:70,PL:75,SK:80,RS:70};
+const FOOD={BG:70,GE:70,FR:140,AT:130,IT:110,AD:110,CH:170,RO:70,PL:75,SK:80,RS:70,ES:110,DE:120};
 // g:[iata,hours,transfer EUR pp RT] apt:₪/night for 4 (fallback), h3/h4:₪ pp/night half board (fallback), pass:6-day EUR, pk:source, rent:EUR/day
-const SBN={laax:'מהפארקים הטובים באירופה, האתר מארח את תחרות Laax Open',mayrhofen:'פארק Penken הגדול והמוכר',livigno:'פארק Mottolino, מהטובים באיטליה',les2alpes:'פארק על הקרחון, פתוח גם בסוף העונה',gudauri:'שטח פתוח ושלג עמוק לפרירייד',stanton:'שטח פרירייד מעולה למתקדמים',saalbach:'כמה פארקים פזורים באתר',ischgl:'פארק גדול ומתוחזק',tignes:'פארק גדול וקרחון',valthorens:'פארק ושטח פתוח רחב',kopaonik:'פארק טוב במחיר נמוך',bansko:'פארק קטן, מתאים למתחילים'};
+const SBN={laax:'מהפארקים הטובים באירופה, האתר מארח את תחרות Laax Open',mayrhofen:'פארק Penken הגדול והמוכר',livigno:'פארק Mottolino, מהטובים באיטליה',les2alpes:'פארק על הקרחון, פתוח גם בסוף העונה',gudauri:'שטח פתוח ושלג עמוק לפרירייד',stanton:'שטח פרירייד מעולה למתקדמים',saalbach:'כמה פארקים פזורים באתר',ischgl:'פארק גדול ומתוחזק',tignes:'פארק גדול וקרחון',valthorens:'פארק ושטח פתוח רחב',kopaonik:'פארק טוב במחיר נמוך',bansko:'פארק קטן, מתאים למתחילים',avoriaz:'פארקים מפורסמים, מהראשונים באירופה',davos:'פארק ג\'קובסהורן המוכר',verbier:'שטח פרירייד מהטובים בעולם',chamonix:'פרירייד אדיר למתקדמים',saasfee:'פארק על הקרחון'};
 const R=[
  {id:'bansko',n:'בנסקו',en:'Bansko',c:'BG',g:[['SOF',2.5,40]],km:75,lo:990,hi:2600,apt:260,h3:200,h4:340,pass:341,pk:'מחיר 2025/26',rent:18,lv:['beg','int','fam'],op:1212,cl:1612,note:'עיירה חיה עם אפרה-סקי זול; תורים לגונדולה בבוקר'},
  {id:'borovets',n:'בורובץ',en:'Borovets',c:'BG',g:[['SOF',1.3,30]],km:58,lo:1300,hi:2560,apt:280,h3:210,h4:360,pass:279,pk:'מפורסם',rent:18,lv:['beg','fam'],op:1215,cl:1605,note:'הכי קרוב לשדה התעופה; מתאים לסופ"ש'},
@@ -329,7 +329,37 @@ const R=[
  {id:'tonale',n:'פאסו טונאלה',en:'Passo Tonale',c:'IT',g:[['VRN',2.5,55],['MXP',3,65]],km:100,lo:1880,hi:3016,apt:450,h3:320,h4:520,pass:290,pk:'',rent:24,lv:['beg','int','fam'],op:1128,cl:1625,gl:1,note:'גבוה וזול יחסית; פופולרי אצל ישראלים'},
  {id:'livigno',n:'ליביניו',en:'Livigno',c:'IT',g:[['MXP',4,70]],km:115,lo:1816,hi:2797,apt:600,h3:380,h4:620,pass:320,pk:'',rent:25,lv:['beg','int','fam'],op:1128,cl:1701,note:'פטור ממכס; שלג אמין; העברה ארוכה'},
  {id:'milkyway',n:'ססטריירה',en:'Sestriere',c:'IT',g:[['MXP',3,60]],km:400,lo:2035,hi:2800,apt:500,h3:360,h4:560,pass:300,pk:'',rent:25,lv:['int','adv'],op:1205,cl:1612,note:'ויה לאטאה, 400 ק"מ'},
- {id:'andorra',n:'גרנדווליירה',en:'Grandvalira',c:'AD',g:[['BCN',3,60]],km:215,lo:1710,hi:2640,apt:450,h3:330,h4:540,pass:330,pk:'',rent:25,lv:['beg','int','fam'],op:1201,cl:1612,note:'פטור ממכס; מחיר פס דינמי'}
+ {id:'andorra',n:'גרנדווליירה',en:'Grandvalira',c:'AD',g:[['BCN',3,60]],km:215,lo:1710,hi:2640,apt:450,h3:330,h4:540,pass:330,pk:'',rent:25,lv:['beg','int','fam'],op:1201,cl:1612,note:'פטור ממכס; מחיר פס דינמי'},
+ {id:'laplagne',n:'לה פלאן',en:'La Plagne',c:'FR',g:[['GVA',2.5,80]],km:225,lo:1250,hi:3250,apt:850,h3:520,h4:900,pass:330,pk:'',rent:30,lv:['beg','int','fam'],op:1213,cl:1625,note:'אתר גדול ומשפחתי; חלק מפרדיסקי (425 ק"מ) עם לה ארק'},
+ {id:'lesmenuires',n:'לה מנואר',en:'Les Menuires',c:'FR',g:[['GVA',2.5,80]],km:160,lo:1450,hi:2850,apt:750,h3:520,h4:850,pass:315,pk:'',rent:30,lv:['beg','int','fam'],op:1206,cl:1619,note:'הכניסה הזולה ל-3 העמקים; שכנה של ואל טורנס'},
+ {id:'avoriaz',n:'אבוריאז',en:'Avoriaz',c:'FR',g:[['GVA',1.3,55]],km:75,lo:1100,hi:2466,apt:750,h3:480,h4:800,pass:320,pk:'',rent:30,lv:['beg','int','fam'],op:1213,cl:1619,note:'כפר בלי מכוניות; פורט דו סוליי (600 ק"מ)'},
+ {id:'chamonix',n:'שאמוני',en:'Chamonix',c:'FR',g:[['GVA',1,45]],km:115,lo:1035,hi:3275,apt:800,h3:550,h4:950,pass:340,pk:'',rent:32,lv:['int','adv'],op:1213,cl:1612,note:'למרגלות מון בלאן; פריראייד והוואלה בלאנש'},
+ {id:'megeve',n:'מז\'ב',en:'Megeve',c:'FR',g:[['GVA',1.2,50]],km:445,lo:1100,hi:2350,apt:900,h3:600,h4:1100,pass:310,pk:'',rent:30,lv:['beg','int','fam'],op:1220,cl:1612,note:'כפר יוקרתי; מסלולים רחבים ונוחים'},
+ {id:'laclusaz',n:'לה קלוזה',en:'La Clusaz',c:'FR',g:[['GVA',1,45]],km:125,lo:1100,hi:2600,apt:650,h3:450,h4:750,pass:270,pk:'',rent:28,lv:['beg','int','fam'],op:1213,cl:1612,note:'שעה מז\'נבה; כפר אותנטי'},
+ {id:'serrechevalier',n:'סר שבלייה',en:'Serre Chevalier',c:'FR',g:[['GVA',4,110]],km:250,lo:1200,hi:2800,apt:600,h3:420,h4:700,pass:290,pk:'',rent:27,lv:['beg','int','fam'],op:1213,cl:1619,note:'זול יחסית לצרפת; מסלולים ביער; רחוק משדה התעופה'},
+ {id:'kitzbuehel',n:'קיצביל',en:'Kitzbuehel',c:'AT',g:[['SZG',1.3,45],['MUC',1.5,50]],km:234,lo:800,hi:2000,apt:750,h3:550,h4:950,pass:370,pk:'',rent:32,lv:['beg','int','adv'],op:1121,cl:1612,note:'עיירה היסטורית; נמוכה יחסית, עדיף ינואר–פברואר'},
+ {id:'obergurgl',n:'אוברגורגל',en:'Obergurgl',c:'AT',g:[['MUC',3,90]],km:112,lo:1800,hi:3080,apt:900,h3:600,h4:1000,pass:330,pk:'',rent:32,lv:['beg','int','fam'],op:1116,cl:1701,note:'שלג בטוח מנובמבר עד מאי; שקט ומשפחתי'},
+ {id:'lech',n:'לך',en:'Lech',c:'AT',g:[['ZRH',2.3,75],['MUC',3,90]],km:305,lo:1450,hi:2450,apt:1100,h3:700,h4:1300,pass:400,pk:'',rent:35,lv:['int','adv'],op:1205,cl:1620,note:'יוקרתי; חלק מארלברג יחד עם סנט אנטון'},
+ {id:'badgastein',n:'באד גאשטיין',en:'Bad Gastein',c:'AT',g:[['SZG',1.3,45]],km:200,lo:840,hi:2690,apt:650,h3:480,h4:800,pass:340,pk:'',rent:30,lv:['int','adv'],op:1205,cl:1612,note:'עיירת מעיינות חמים'},
+ {id:'schladming',n:'שלדמינג',en:'Schladming',c:'AT',g:[['SZG',1.2,45]],km:230,lo:745,hi:2015,apt:650,h3:480,h4:800,pass:340,pk:'',rent:30,lv:['beg','int','fam'],op:1205,cl:1606,note:'מסלולים רחבים ומתוחזקים; קרחון דכשטיין קרוב'},
+ {id:'garmisch',n:'גרמיש',en:'Garmisch-Partenkirchen',c:'DE',g:[['MUC',1.3,40]],km:60,lo:700,hi:2720,apt:600,h3:450,h4:750,pass:270,pk:'',rent:28,lv:['beg','int'],op:1215,cl:1606,gl:1,note:'האתר הגדול בגרמניה; קרחון הצוגשפיצה'},
+ {id:'cervinia',n:'צרביניה',en:'Breuil-Cervinia',c:'IT',g:[['MXP',2.5,70]],km:150,lo:2050,hi:3480,apt:650,h3:450,h4:800,pass:330,pk:'',rent:28,lv:['beg','int','fam'],op:1101,cl:1701,gl:1,note:'גבוה ובטוח שלג; אפשר לגלוש עד צרמט'},
+ {id:'madonna',n:'מדונה די קמפיליו',en:'Madonna di Campiglio',c:'IT',g:[['VRN',2.5,65]],km:150,lo:850,hi:2500,apt:750,h3:520,h4:900,pass:330,pk:'',rent:28,lv:['beg','int','fam'],op:1201,cl:1612,note:'דולומיטי ברנטה; מטופח ויוקרתי'},
+ {id:'kronplatz',n:'קרונפלאץ',en:'Kronplatz',c:'IT',g:[['VCE',2.5,65],['VRN',3,75]],km:120,lo:900,hi:2275,apt:600,h3:450,h4:780,pass:350,pk:'',rent:27,lv:['beg','int','fam'],op:1127,cl:1612,note:'הר אחד מכוסה מעליות; מסלולים מטופחים במיוחד'},
+ {id:'altabadia',n:'אלטה באדיה',en:'Alta Badia',c:'IT',g:[['VCE',2.8,70],['VRN',3,75]],km:130,lo:1324,hi:2778,apt:750,h3:550,h4:950,pass:453,pk:'דולומיטי סופרסקי',rent:28,lv:['beg','int','fam'],op:1205,cl:1606,note:'על הסלה רונדה; אוכל מצוין'},
+ {id:'bormio',n:'בורמיו',en:'Bormio',c:'IT',g:[['MXP',3.3,70]],km:50,lo:1225,hi:3010,apt:550,h3:420,h4:700,pass:260,pk:'',rent:25,lv:['int','adv'],op:1129,cl:1606,note:'מעיינות חמים; זול יחסית לאלפים'},
+ {id:'courmayeur',n:'קורמאיור',en:'Courmayeur',c:'IT',g:[['GVA',1.5,60],['MXP',3,70]],km:100,lo:1210,hi:2755,apt:700,h3:500,h4:850,pass:310,pk:'',rent:28,lv:['int','adv'],op:1205,cl:1619,note:'הצד האיטלקי של מון בלאן; פריראייד ואוכל טוב'},
+ {id:'zermatt',n:'צרמט',en:'Zermatt',c:'CH',g:[['MXP',3,100],['GVA',3.5,100],['ZRH',3.5,100]],km:360,lo:1620,hi:3883,apt:1200,h3:750,h4:1400,pass:480,pk:'',rent:40,lv:['int','adv'],op:1105,cl:1701,gl:1,note:'המטרהורן; שלג בטוח כל העונה; יקר'},
+ {id:'verbier',n:'ורבייה',en:'Verbier',c:'CH',g:[['GVA',2,70]],km:410,lo:820,hi:3330,apt:1100,h3:700,h4:1300,pass:430,pk:'',rent:38,lv:['int','adv'],op:1206,cl:1619,note:'בירת הפריראייד; 4 העמקים'},
+ {id:'stmoritz',n:'סנט מוריץ',en:'St. Moritz',c:'CH',g:[['MXP',3,80],['ZRH',3.3,90]],km:350,lo:1720,hi:3300,apt:1100,h3:750,h4:1400,pass:420,pk:'',rent:38,lv:['int','adv'],op:1121,cl:1606,note:'יוקרה, שמש ושלג יבש'},
+ {id:'davos',n:'דאבוס',en:'Davos',c:'CH',g:[['ZRH',2.2,60]],km:300,lo:1124,hi:2844,apt:900,h3:600,h4:1100,pass:380,pk:'',rent:36,lv:['int','adv'],op:1121,cl:1612,note:'עיר גדולה עם 5 אזורי סקי'},
+ {id:'grindelwald',n:'גרינדלוואלד',en:'Grindelwald',c:'CH',g:[['ZRH',2.3,60],['GVA',3,80]],km:213,lo:945,hi:2971,apt:900,h3:650,h4:1150,pass:420,pk:'',rent:36,lv:['beg','int','fam'],op:1212,cl:1612,note:'נוף האייגר והיונגפראו'},
+ {id:'saasfee',n:'סאס פה',en:'Saas-Fee',c:'CH',g:[['MXP',2.8,90],['GVA',3.3,90]],km:100,lo:1800,hi:3600,apt:800,h3:550,h4:950,pass:330,pk:'',rent:34,lv:['beg','int','fam'],op:1105,cl:1626,gl:1,note:'כפר בלי מכוניות על קרחון; נפתח מוקדם'},
+ {id:'pamporovo',n:'פמפורובו',en:'Pamporovo',c:'BG',g:[['SOF',3.5,45]],km:37,lo:1450,hi:1926,apt:220,h3:180,h4:300,pass:250,pk:'',rent:17,lv:['beg','fam'],op:1212,cl:1605,note:'הכי שמשי בבולגריה; למתחילים ומשפחות'},
+ {id:'bakuriani',n:'בקוריאני',en:'Bakuriani',c:'GE',g:[['TBS',3,40]],km:30,lo:1700,hi:2850,apt:220,h3:200,h4:330,pass:90,pk:'',rent:13,lv:['beg','fam'],op:1220,cl:1601,note:'עיירת נופש משפחתית; זול מאוד'},
+ {id:'palarinsal',n:'פאל ארינסל',en:'Arinsal',c:'AD',g:[['BCN',3.2,60]],km:63,lo:1550,hi:2560,apt:380,h3:290,h4:480,pass:260,pk:'',rent:23,lv:['beg','int','fam'],op:1201,cl:1612,note:'הצד השקט והזול של אנדורה'},
+ {id:'baqueira',n:'בקיירה',en:'Baqueira',c:'ES',g:[['BCN',4,70]],km:167,lo:1500,hi:2610,apt:700,h3:500,h4:900,pass:350,pk:'',rent:30,lv:['beg','int','adv','fam'],op:1201,cl:1606,note:'האתר הגדול בספרד; 4 שעות מברצלונה'},
+ {id:'sinaia',n:'סינאיה',en:'Sinaia',c:'RO',g:[['OTP',2,35]],km:20,lo:800,hi:2000,apt:230,h3:200,h4:320,pass:150,pk:'',rent:15,lv:['beg','int'],op:1215,cl:1601,note:'אתר קטן בקרפטים; שעתיים מבוקרשט'}
 ];
 const TIERS=['דירה זולה','דירה טובה ליד המסלול','מלון חצי פנסיון','מלון מוביל, חצי פנסיון'];
 const SEG=[['טיסות','#0a5fb4'],['העברות','#6fa8dc'],['לינה','#d62839'],['אוכל','#f08a8f'],['סקי פס','#7a5cc4'],['ציוד','#f2b134']];
@@ -430,7 +460,7 @@ function evalAll(q){
  if(!list.length)return list;
  const minpp=Math.min(...list.map(x=>x.main.pp));
  for(const x of list){const fit=x.r.lv.includes(q.lv)?1:.4;
-  x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?30:0);
+  x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+Math.min(8,x.r.km/25)+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?30:0);
   x.over=q.bd&&x.main.pp>q.bd}
  list.sort((a,b)=>(a.over-b.over)||(b.score-a.score));
  return list;
@@ -728,7 +758,7 @@ $('strip').addEventListener('click',e=>{const b=e.target.closest('.col');if(!b)r
 $('moreBtn').addEventListener('click',()=>{showAll=!showAll;render()});
 $('cmp').addEventListener('click',e=>{const t=e.target.closest('tr[data-id]');if(!t)return;focus=t.dataset.id;render();$('sd').scrollIntoView({behavior:'smooth',block:'center'})});
 const TRIG='trig_01Hv8RV4PHdhYgAxgW2YzT1D';
-const BKN={valdisere:"Val d'Isere",lesarcs:'Arc 1950',valgardena:'Selva di Val Gardena',tonale:'Passo del Tonale',milkyway:'Sestriere',andorra:'Soldeu',stanton:'St. Anton am Arlberg',solden:'Solden',cortina:"Cortina d'Ampezzo"};
+const BKN={kitzbuehel:'Kitzbuhel',altabadia:'Corvara in Badia',kronplatz:'San Vigilio di Marebbe',palarinsal:'Arinsal',valdisere:"Val d'Isere",lesarcs:'Arc 1950',valgardena:'Selva di Val Gardena',tonale:'Passo del Tonale',milkyway:'Sestriere',andorra:'Soldeu',stanton:'St. Anton am Arlberg',solden:'Solden',cortina:"Cortina d'Ampezzo"};
 let DBX=null,MCPX=null,curKey='',unsub=null,capsReady=false;
 const keyOf=q=>`${iso(q.dep)}_${iso(q.ret)}_${q.ad}_${q.kd}`;
 function watchKey(q){if(!DBX)return;const k=keyOf(q);if(k===curKey)return;curKey=k;if(unsub){try{unsub()}catch(e){}}SCAN=null;
