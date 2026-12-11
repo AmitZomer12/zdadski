@@ -39,8 +39,9 @@ a{color:var(--blue2)}
 .mapctl,.calt{display:flex;gap:6px}.mapctl button,.act{border:1px solid #c9d6e6;background:var(--card,#fff);color:inherit;border-radius:999px;padding:7px 13px;font:inherit;font-size:14px;cursor:pointer;min-height:36px;text-decoration:none;display:inline-flex;align-items:center}
 .mapctl button[aria-pressed=true],.act[aria-pressed=true]{background:#0a4f96;color:#fff;border-color:#0a4f96}
 .mapbox{position:relative;border-radius:14px;overflow:hidden;background:#cfe3f5;border:1px solid var(--line,#dde5ee)}
-#map{display:block;width:100%;height:auto;aspect-ratio:808/330}#map.zoom{aspect-ratio:260/150}
+#map{display:block;width:100%;height:auto;aspect-ratio:808/330;touch-action:none;cursor:grab}#map:active{cursor:grabbing}@media(max-width:600px){#map{aspect-ratio:808/480}}
 @media(max-width:600px){.mtip{position:static;max-width:none;border-radius:0;border-width:1px 0 0;box-shadow:none}}
+#map .rp{font-weight:600;fill:#334}#map .cn{font-family:Heebo,sans-serif;font-weight:700;text-anchor:middle;fill:#8795a3;pointer-events:none;opacity:.85}#map .cn.on{fill:#0a4f96}
 #map .ml{fill:#eef1f4;stroke:#c6ced6;stroke-width:.6}#map .mc{fill:#f4f6f8;stroke:#aab6c2;stroke-width:.7;cursor:pointer}#map .mc.on{fill:#ffffff;stroke:#0a4f96;stroke-width:1}#map .mc:hover{fill:#e3edf8}
 #map .rd{stroke:#fff;stroke-width:1.4;cursor:pointer}#map .rd.off{fill:#b9c3cd;stroke:#fff;stroke-width:.8}#map .rg.sel .rd{stroke:#10223a;stroke-width:2.5}#map .rg:focus{outline:none}#map .rg:focus .rd{stroke:#10223a;stroke-width:2.5}
 #map .rl{font:700 11px Heebo,sans-serif;text-anchor:middle;fill:#10223a;paint-order:stroke;stroke:#fff;stroke-width:3px;pointer-events:none}#map.zoom .rl{font-size:5.5px;stroke-width:1.6px}
@@ -67,7 +68,7 @@ a{color:var(--blue2)}
 .mkl{list-style:none;margin:0 0 10px;padding:0}.mkl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:8px 6px;border-top:1px dashed var(--line,#dde5ee)}
 .mkp{display:flex;flex-direction:column;align-items:flex-end;text-align:end}.mkb{display:flex;gap:6px}
 @media(max-width:600px){.mkl li{grid-template-columns:minmax(0,1fr)}.mkp{align-items:flex-start;text-align:start;flex-direction:row;flex-wrap:wrap;gap:4px 10px}}
-</style>
+.bnote{padding:10px 14px;border-radius:12px;background:#eef8f1;border:1px solid #bfe3cc;margin:6px 0 12px}</style>
 </head>
 <body>
 
@@ -121,11 +122,12 @@ a{color:var(--blue2)}
       <label>רמה<select id="lv"><option value="beg">מתחילים</option><option value="int" selected>בינוניים</option><option value="adv">מתקדמים</option><option value="fam">משפחה עם ילדים</option></select></label>
       <label>מה הכי חשוב<select id="pr"><option value="0">הכי זול (דירה זולה)</option><option value="1">דירה טובה ליד המסלול</option><option value="2" selected>מלון חצי פנסיון</option><option value="3">מלון מוביל, כמו בחבילה מוכנה</option></select></label>
       <label>גמישות בתאריכים<select id="fx"><option value="0">אין</option><option value="3">±3 ימים</option><option value="7" selected>±7 ימים</option><option value="14">±14 ימים</option></select></label>
-      <label>תקציב לאדם (₪)<input type="number" id="bd" min="0" step="250" placeholder="ללא הגבלה" inputmode="numeric"></label>
+      <label>תקציב לאדם לכל החופשה (₪)<input type="number" id="bd" min="0" step="250" placeholder="ללא הגבלה" inputmode="numeric"></label>
       <label>שער יורו (₪)<span class="fxrow"><input type="number" id="fxr" min="2" max="6" step="0.01" value="3.60"><button type="button" id="fxBtn" class="fxbtn" title="עדכן לשער העדכני">עדכן</button></span><small id="fxNote" class="fxnote"></small></label>
       <label>גולשים ב<select id="sp"><option value="ski">סקי</option><option value="sb">סנובורד</option><option value="mix">גם וגם</option></select></label>
       <label>ציוד<select id="gear"><option value="rent">שוכרים באתר</option><option value="own">מביאים ציוד משלנו בטיסה</option></select></label>
       <label class="chk"><input type="checkbox" id="bag" checked><span>מזוודה 20 ק"ג לכל נוסע</span></label>
+      <label class="chk"><input type="checkbox" id="conn"><span>כולל טיסות עם עצירה (אם זה חוסך ₪300 לאדם או יותר, או כשאין טיסה ישירה)</span></label>
       <div style="grid-column:1/-1"><div style="font-size:14px;color:#e4effa;margin-bottom:4px">מדינות</div><div class="chips" id="cc"></div><div class="morec" id="ccMore"></div></div>
       <div class="scanbox"><button type="button" id="scanBtn" class="scanbtn">חפש מחירים חיים לתאריכים האלה</button><span id="scanSt" class="scanst">בודק אם אפשר לסרוק מכאן…</span></div>
     </form>
@@ -165,21 +167,6 @@ a{color:var(--blue2)}
 .selrow select{font:16px Heebo,sans-serif;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 </style>
 <main>
-<section class="wrap band top">
-  <div>
-    <h2 id="tipsH">המלצות לתאריכים שלך</h2>
-    <div class="tips" id="tips"></div>
-  </div>
-  <div>
-    <h2>כמה עולה לצאת ביום אחר</h2>
-    <p class="small" id="stripWhat" style="margin:4px 0 0"></p>
-    <div class="selrow"><select id="sd" aria-label="יעד לגרף"></select><span class="small" id="sdNote"></span></div>
-    <div class="strip" id="strip"></div>
-    <div class="lbls" id="lbls"></div>
-    <h3 class="calt">לוח חודשי</h3><p class="small" id="calNote"></p><div class="cal" id="cal"></div>
-    <div class="legend"><span><i style="background:var(--good)"></i>הכי זול</span><span><i style="background:var(--blue2)"></i>מחיר לאדם, אותו מספר לילות</span><span><i style="background:linear-gradient(to left,#d62839,#f2b134,#127a3e)"></i>אמינות שלג (אדום→ירוק)</span><span>לחיצה על עמודה מעבירה לתאריך</span></div>
-  </div>
-</section>
 
 <style>
 .res{display:grid;gap:12px;margin-top:10px}
@@ -226,17 +213,6 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 .cmp td.n,.cmp th.n{text-align:end;white-space:nowrap;font-variant-numeric:tabular-nums}
 .cmp tr{cursor:pointer}
 </style>
-<section class="wrap band" style="padding-top:0">
-  <div class="mapsec"><div class="maph"><h2>מפת היעדים</h2><div class="mapctl" role="group" aria-label="תצוגת מפה"><button type="button" data-v="eu" aria-pressed="true">כל אירופה</button><button type="button" data-v="alps" aria-pressed="false">זום לאלפים</button></div></div>
-  <p class="small">כל עיגול הוא אתר סקי, וצבעו לפי המחיר לאדם בחיפוש שלך. לחצו על אתר כדי לראות פרטים, או על מדינה כדי להוסיף או להסיר אותה מהחיפוש.</p>
-  <div class="mapbox"><svg id="map" role="img" aria-label="מפת אתרי הסקי באירופה לפי מחיר"></svg><div class="mtip" id="mtip" hidden></div></div><div class="mleg" id="mapLeg"></div></div>
-  <section class="cmpsel" id="cmpSel" hidden></section>
-  <h2 id="resH">היעדים המתאימים</h2>
-  <p class="small" id="resSub"></p>
-  <div class="sortrow" id="sortRow" role="group" aria-label="מיון"><span>מיון:</span><button type="button" data-s="best" aria-pressed="true">הכי מתאים</button><button type="button" data-s="price" aria-pressed="false">הכי זול</button><button type="button" data-s="snow" aria-pressed="false">הכי הרבה שלג</button><button type="button" data-s="near" aria-pressed="false">הכי קרוב לשדה</button></div>
-  <div class="res" id="res"></div>
-  <button class="more" id="moreBtn" type="button">הצג את כל היעדים</button>
-</section>
 
 <style>
 .rc{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;border:2px solid var(--blue2);border-radius:12px;padding:12px 14px;background:var(--card)}
@@ -264,6 +240,38 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 .rrow .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
 .big{font-family:Rubik,sans-serif;font-size:clamp(18px,2.2vw,22px);line-height:1.2;margin-top:4px}
 </style>
+<section class="wrap band" style="padding-top:0">
+  <div class="mapsec"><div class="maph"><h2>מפת היעדים</h2><div class="mapctl" role="group" aria-label="תצוגת מפה"><button type="button" data-v="eu">כל אירופה</button><button type="button" data-v="alps">האלפים</button><button type="button" data-v="in" aria-label="התקרבות">+</button><button type="button" data-v="out" aria-label="התרחקות">−</button></div></div>
+  <p class="small">כל עיגול הוא אתר סקי, וצבעו לפי המחיר לאדם בחיפוש שלך. התקרבו עם + ו־−, גלגלת העכבר או צביטה, וגררו כדי לזוז. לחצו על אתר לפרטים, או על מדינה כדי להוסיף או להסיר אותה מהחיפוש.</p>
+  <div class="mapbox"><svg id="map" role="img" aria-label="מפת אתרי הסקי באירופה לפי מחיר"></svg><div class="mtip" id="mtip" hidden></div></div><div class="mleg" id="mapLeg"></div></div>
+  <section class="cmpsel" id="cmpSel" hidden></section>
+  <h2 id="resH">היעדים המתאימים</h2>
+  <p class="small" id="resSub"></p>
+  <div class="sortrow" id="sortRow" role="group" aria-label="מיון"><span>מיון:</span><button type="button" data-s="best" aria-pressed="true">הכי מתאים</button><button type="button" data-s="price" aria-pressed="false">הכי זול</button><button type="button" data-s="snow" aria-pressed="false">הכי הרבה שלג</button><button type="button" data-s="near" aria-pressed="false">הכי קרוב לשדה</button></div>
+  <p class="bnote" id="budgetNote" hidden></p>
+  <div class="res" id="res"></div>
+  <button class="more" id="moreBtn" type="button">הצג את כל היעדים</button>
+</section>
+<section class="wrap band" style="padding-top:0" id="tipsSec">
+  <h2 id="tipsH">המלצות לתאריכים שלך</h2>
+  <div class="tips" id="tips"></div>
+</section>
+<section class="wrap band" style="padding-top:0" id="datesSec">
+  <div class="maph"><h2 id="datesH">כמה עולה לצאת ביום אחר</h2><div class="mapctl" id="dvTog" role="group" aria-label="תצוגה"><button type="button" data-dv="cal" aria-pressed="true">לוח חודשי</button><button type="button" data-dv="cols" aria-pressed="false">עמודות</button></div></div>
+  <div class="selrow"><select id="sd" aria-label="יעד לגרף"></select><span class="small" id="sdNote"></span></div>
+  <div id="dvCal"><p class="small" id="calNote"></p><div class="cal" id="cal"></div></div>
+  <div id="dvCols" hidden>
+     <p class="small" id="stripWhat" style="margin:4px 0 0"></p>
+     <div class="strip" id="strip"></div>
+     <div class="lbls" id="lbls"></div>
+     <div class="legend"><span><i style="background:var(--good)"></i>הכי זול</span><span><i style="background:var(--blue2)"></i>מחיר לאדם, אותו מספר לילות</span><span><i style="background:linear-gradient(to left,#d62839,#f2b134,#127a3e)"></i>אמינות שלג (אדום→ירוק)</span><span>לחיצה על עמודה מעבירה לתאריך</span></div>
+  </div>
+</section>
+<section class="wrap band" style="padding-top:0">
+  <h2>כל היעדים בטבלה אחת</h2>
+  <p class="small">לפי סוג החבילה שבחרת. לחיצה על שורה מציגה את היעד בגרף התאריכים.</p>
+  <div class="scroll" style="overflow-x:auto"><table class="cmp" id="cmp"></table></div>
+</section>
 <section class="wrap band" style="padding-top:0" id="market">
   <details class="sec2"><summary><span class="st">חבילות של חברות סקי מול סגירה עצמאית</span><span class="small" id="mktSum"></span></summary>
   <p class="small">הצעות אמיתיות מאתרי החברות ומכתבות (11.12.2026), מחיר לאדם בזוג, מול מה שיעלה לסגור לבד בדיוק את אותו דבר באותם תאריכים. לחצו על מדינה כדי לראות את ההצעות.</p>
@@ -309,11 +317,6 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
   </div>
 </details></section>
 
-<section class="wrap band" style="padding-top:0">
-  <h2>כל היעדים בטבלה אחת</h2>
-  <p class="small">לפי סוג החבילה שבחרת. לחיצה על שורה מציגה את היעד בגרף התאריכים.</p>
-  <div class="scroll" style="overflow-x:auto"><table class="cmp" id="cmp"></table></div>
-</section>
 
 <style>
 .foot{background:var(--soft);border-top:1px solid var(--line)}
@@ -432,10 +435,13 @@ let LIVE=null,SCAN=null,lastList=[],CAL={},CALALL=null,SORT='best';let DONE={};t
 const LC=/Wizz|Bluebird|Ryanair|easyJet/i;
 function liveFl(code,dep){const L=LIVE&&LIVE.fl&&LIVE.fl[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const s0=D(L.s),i=Math.round((dep-s0)/864e5);if(i<-3||i>L.arr.length+2)return null;if(L.arr[i]>0)return{p:L.arr[i],d:dep,exact:true};for(let k=1;k<=4;k++)for(const j of[i-k,i+k])if(L.arr[j]>0)return{p:L.arr[j],d:add(s0,j),exact:false};return null}
 function flInfo(code){const L=LIVE&&LIVE.fl&&LIVE.fl[code];return L?L.f.map(x=>{const a=x.split('|');return{p:+a[0],air:a[1],dep:a[2],arr:a[3],dur:a[4],nobin:a[5]=='1'}}):[]}
-function flight(gw,dep,ret,bag){const g=GW[gw],lf=liveFl(gw,dep);let p,live=false,alt=null;
+function connFl(code,dep){const L=LIVE&&LIVE.any&&LIVE.any[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const i=Math.round((dep-D(L.s))/864e5);if(!(L.arr[i]>0))return null;const f=(L.f||[]).map(x=>x.split('|')).filter(a=>+a[5]>0);return{p:L.arr[i],dur:f[0]&&f[0][4],air:f[0]&&f[0][1]}}
+function flight(gw,dep,ret,bag,conn){const g=GW[gw],lf=liveFl(gw,dep);let p,live=false,alt=null;
  if(lf){p=lf.p;live=true;if(!lf.exact)alt=lf.d}else p=g.b*(fM(dep)+fM(ret))/2*dowD(dep)*dowR(ret);
  const lc=live?flInfo(gw).some(f=>f.nobin&&LC.test(f.air)&&f.p<=p*1.35):false;
- const bg=bag?(lc?360:250):0;return{p:p+bg,base:p,bg,live,alt,lc}}
+ const cf=connFl(gw,dep);let cn=null;if(cf&&(!lf||alt||p-cf.p>=300))cn={p:cf.p,save:lf&&!alt?p-cf.p:null,none:!lf||!!alt,dur:cf.dur,air:cf.air,ns:p};
+ if(conn&&cn){const bg=bag?250:0;return{p:cn.p+bg,base:cn.p,bg,live:true,alt:null,lc:false,conn:cn}}
+ const bg=bag?(lc?360:250):0;return{p:p+bg,base:p,bg,live,alt,lc,cn}}
 function wdStats(code){const L=LIVE&&LIVE.fl&&LIVE.fl[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const s0=D(L.s),b=[[],[],[],[],[],[],[]];L.arr.forEach((p,i)=>{if(p>0)b[add(s0,i).getDay()].push(p)});return b.map(a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0)}
 function prevFl(code,dep){const P=LIVE&&LIVE.prev&&LIVE.prev.fl&&LIVE.prev.fl[code];if(!P)return null;if(!P.arr)P.arr=P.p.split(',').map(Number);const i=Math.round((dep-D(P.s))/864e5);return P.arr[i]>0?P.arr[i]:null}
 function histTrend(code){const H=LIVE&&LIVE.hist&&LIVE.hist[code];if(!H||H.length<3)return null;const last=H[H.length-1][1],avg=H.slice(0,-1).reduce((a,b)=>a+b[1],0)/(H.length-1);return{last,avg,n:H.length,since:H[0][0]}}
@@ -450,7 +456,7 @@ function cost(r,q,dep,tier,sxo,noAg){
  const n=q.n,ret=add(dep,n),A=q.ad,K=q.kd,P=A+K,X=q.fx,days=Math.min(q.days,n);
  const S0=sxo!==undefined?sxo:SCAN;const sx=S0&&S0.status=='done'&&S0.dep===iso(dep)&&S0.ret===iso(ret)&&S0.ad==A&&S0.kd==K?S0:null;
  let best=null;
- for(const [code,h,eur] of r.g){const f=flight(code,dep,ret,q.bag);const xf=sx&&sx.fl&&sx.fl[code];if(xf&&xf.p>0){f.base=xf.p;f.p=xf.p+f.bg;f.live=true;f.alt=null;f.exact=true;f.xf=xf.f}const v=f.p+eur*X+h*40;if(!best||v<best.v)best={code,h,eur,f,v}}
+ for(const [code,h,eur] of r.g){const f=flight(code,dep,ret,q.bag,q.conn);const xf=sx&&sx.fl&&sx.fl[code];if(xf&&xf.p>0){f.base=xf.p;f.p=xf.p+f.bg;f.live=true;f.alt=null;f.exact=true;f.xf=xf.f}if(q.conn&&xf&&xf.c&&xf.c.p>0&&(!(xf.p>0)||xf.p-xf.c.p>=300)){const cf=(xf.c.f||[]).map(x=>x.split('|'))[0];f.base=xf.c.p;f.p=xf.c.p+(q.bag?250:0);f.bg=q.bag?250:0;f.live=true;f.alt=null;f.exact=true;f.conn={p:xf.c.p,save:xf.p>0?xf.p-xf.c.p:null,none:!(xf.p>0),air:cf&&cf[1],dur:cf&&cf[4]}}const v=f.p+eur*X+h*40;if(!best||v<best.v)best={code,h,eur,f,v}}
  const fl=best.f.p*P,tr=best.eur*X*P;
  const ls=STAY(r.id);let stLive=false,pick=null;
  let st=0,fo=0;
@@ -490,7 +496,7 @@ const PASSURL={valthorens:'https://www.valthorens.com',lesmenuires:'https://www.
 const GWEN={SOF:'Sofia',TBS:'Tbilisi',GVA:'Geneva',MXP:'Milan Malpensa',MUC:'Munich',SZG:'Salzburg',VRN:'Verona',VCE:'Venice',BCN:'Barcelona',ZRH:'Zurich',OTP:'Bucharest',KRK:'Krakow',BEG:'Belgrade'};
 const RENT_SKISET=['FR','IT','AT','CH','AD','ES'];
 function bookL(j,r,q,c,tier){const e=encodeURIComponent,d1=iso(q.dep),d2=iso(add(q.dep,q.n)),g=c.gw.code,A=(u,t)=>`<a class="bk" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
- if(j==0)return A(`https://www.google.com/travel/flights?q=${e(`Nonstop flights to ${g} from TLV on ${d1} through ${d2} for ${Math.min(q.ad,9)} adult${q.ad>1?'s':''}${q.kd&&q.ad<9?` and ${Math.min(q.kd,9-q.ad)} child${q.kd>1?'ren':''}`:''}`)}&curr=ILS&hl=iw`,'להזמנת הטיסה');
+ if(j==0)return A(`https://www.google.com/travel/flights?q=${e(`${c.gw.f.conn?'Flights':'Nonstop flights'} to ${g} from TLV on ${d1} through ${d2} for ${Math.min(q.ad,9)} adult${q.ad>1?'s':''}${q.kd&&q.ad<9?` and ${Math.min(q.kd,9-q.ad)} child${q.kd>1?'ren':''}`:''}`)}&curr=ILS&hl=iw`,'להזמנת הטיסה');
  if(j==1){const T={GVA:[['Alpybus','https://www.alpybus.com'],['Ben\'s Bus','https://www.bensbus.co.uk']],ZRH:[['רכבת SBB','https://www.sbb.ch']],MXP:[['רכבת SBB','https://www.sbb.ch'],['Trenitalia','https://www.trenitalia.com']],MUC:[['רכבת ÖBB','https://www.oebb.at']],SZG:[['רכבת ÖBB','https://www.oebb.at']],VRN:[['FlixBus','https://www.flixbus.com']],VCE:[['FlixBus','https://www.flixbus.com']]}[g]||[['Kiwitaxi','https://kiwitaxi.com']];
   return [...T,['Hoppa','https://www.hoppa.com'],['HolidayTaxis','https://www.holidaytaxis.com']].map(([t,u])=>A(u,t)).join(' ')}
  if(j==2){const bk=`https://www.booking.com/searchresults.he.html?ss=${e(BKN[r.id]||r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}${'&age=8'.repeat(q.kd)}&no_rooms=1&selected_currency=ILS&order=price&nflt=${tier<2?'ht_id%3D201':'mealplan%3D9'}`;
@@ -504,23 +510,30 @@ const EU={"W":800,"H":501,"k":0.682,"sx":21.3277,"land":"M107,147l-6,2 -7,2 -5,-
 const LL={bansko:[41.83,23.49],borovets:[42.27,23.6],pamporovo:[41.65,24.69],gudauri:[42.48,44.48],bakuriani:[41.75,43.53],valthorens:[45.3,6.58],lesmenuires:[45.32,6.54],tignes:[45.47,6.91],valdisere:[45.45,6.98],courchevel:[45.41,6.63],meribel:[45.4,6.57],laplagne:[45.51,6.68],lesarcs:[45.57,6.8],les2alpes:[45.01,6.12],alpedhuez:[45.09,6.07],serrechevalier:[44.94,6.56],flaine:[46.01,6.69],avoriaz:[46.19,6.77],chamonix:[45.92,6.87],megeve:[45.86,6.62],laclusaz:[45.9,6.42],ischgl:[47.01,10.29],mayrhofen:[47.17,11.86],stanton:[47.13,10.27],lech:[47.21,10.14],saalbach:[47.39,12.64],zell:[47.32,12.8],kitzbuehel:[47.45,12.39],solden:[46.97,11.01],obergurgl:[46.87,11.03],badgastein:[47.11,13.13],schladming:[47.39,13.69],garmisch:[47.49,11.1],valgardena:[46.56,11.76],altabadia:[46.55,11.88],kronplatz:[46.74,11.95],cortina:[46.54,12.14],madonna:[46.23,10.83],tonale:[46.26,10.58],livigno:[46.54,10.14],bormio:[46.47,10.37],cervinia:[45.93,7.63],courmayeur:[45.79,6.97],milkyway:[44.96,6.88],zermatt:[46.02,7.75],saasfee:[46.11,7.93],verbier:[46.1,7.23],stmoritz:[46.5,9.84],davos:[46.8,9.84],grindelwald:[46.62,8.04],laax:[46.81,9.26],engelberg:[46.82,8.41],andorra:[42.54,1.73],palarinsal:[42.57,1.49],baqueira:[42.7,0.94],poiana:[45.59,25.55],sinaia:[45.35,25.55],zakopane:[49.3,19.95],jasna:[48.96,19.58],kopaonik:[43.29,20.81]};
 const GWLL={SOF:[42.7,23.41],TBS:[41.67,44.95],GVA:[46.24,6.11],MXP:[45.63,8.72],MUC:[48.35,11.79],SZG:[47.79,13],VRN:[45.4,10.89],VCE:[45.51,12.35],BCN:[41.3,2.08],ZRH:[47.46,8.55],OTP:[44.57,26.1],KRK:[50.08,19.78],BEG:[44.82,20.31]};
 const PXY=([la,lo])=>[(lo+10)*EU.k*EU.sx,(58.5-la)*EU.sx];
-let MAPV='eu',MAPSEL=null;const CMPSET=new Set();let ALERTS=[];
-const VB={eu:[0,150,808,330],alps:[150,180,260,150]};
+let MAPSEL=null;const CMPSET=new Set();let ALERTS=[];
+
 function priceCol(t){t=Math.max(0,Math.min(1,t));const a=[[46,158,91],[242,177,52],[214,40,57]];const i=t<.5?0:1,f=t<.5?t*2:(t-.5)*2;const c=a[i].map((v,j)=>Math.round(v+(a[i+1][j]-v)*f));return `rgb(${c})`}
-function drawMap(list,q){const svg=$('map');if(!svg)return;const vb=VB[MAPV];const z=MAPV=='alps';const F=Math.min(2.4,Math.max(1,(z?420:760)/(svg.clientWidth||760)));
+const CNLL={BG:[42.75,25.2],GE:[42.15,43.5],FR:[46.8,2.3],AT:[47.6,14.6],IT:[42.6,12.9],AD:[42.35,1.5],CH:[46.75,8.1],RO:[46,24.7],PL:[52,19.3],SK:[48.75,19.5],RS:[43.9,20.8],ES:[40.2,-3.6],DE:[51,10.3]};
+const mvh=()=>{const s=$('map');return s&&s.clientWidth?s.clientHeight/s.clientWidth:330/808};let MV=[0,150,808,330];
+function setMV(v,redraw){let [x,y,w]=v;w=Math.max(70,Math.min(808,w));const h=w*mvh();x=Math.max(-40,Math.min(848-w,x));y=Math.max(40,Math.min(Math.max(40,540-h),y));MV=[x,y,w,h];$('map').setAttribute('viewBox',MV.join(' '));if(redraw)drawMap(lastList,readQ())}
+function zoomAt(f,cx,cy){const [x,y,w,h]=MV;const nw=Math.max(70,Math.min(808,w*f)),k=nw/w;if(cx==null){cx=x+w/2;cy=y+h/2}setMV([cx-(cx-x)*k,cy-(cy-y)*k,nw],true)}
+function drawMap(list,q){const svg=$('map');if(!svg)return;if(!drawMap.init&&svg.clientWidth){drawMap.init=1;const h=808*mvh();MV=[0,Math.max(40,315-h/2),808,h]}const u=MV[2]/(svg.clientWidth||760),Z=808/MV[2];
  const by=Object.fromEntries(list.map(x=>[x.r.id,x]));const pp=list.filter(x=>!(x.s.closed>=x.s.days)).map(x=>x.main.pp).sort((a,b)=>a-b);const lo=pp[0]||0,hi=pp[pp.length-1]||1;const rank=v=>pp.length<2?0:pp.filter(p=>p<v).length/(pp.length-1);
- const best=list.slice(0,5).map(x=>x.r.id);
- let h=`<path d="${EU.land}" class="ml"/>`+Object.entries(EU.sel).map(([c,d])=>`<path d="${d}" class="mc${countries.has(c)?' on':''}" data-c="${c}"><title>${CN[c]}: ${countries.has(c)?'בחיפוש (לחצו להסרה)':'לחצו להוספה לחיפוש'}</title></path>`).join('');
+ const best=list.slice(0,6).map(x=>x.r.id);
+ let h=`<path d="${EU.land}" class="ml" style="stroke-width:${.6*u}"/>`+Object.entries(EU.sel).map(([c,d])=>`<path d="${d}" class="mc${countries.has(c)?' on':''}" data-c="${c}" style="stroke-width:${(countries.has(c)?1.2:.8)*u}"><title>${CN[c]}: ${countries.has(c)?'בחיפוש (לחצו להסרה)':'לחצו להוספה לחיפוש'}</title></path>`).join('');
+ h+=Object.entries(CNLL).map(([c,ll])=>{const [x,y]=PXY(ll);const fs=Math.min(15*u,(c=='AD'?7:c=='GE'||c=='SK'||c=='RS'?10:15)*Math.max(1,Z*.55)*u);return `<text x="${x}" y="${y}" class="cn${countries.has(c)?' on':''}" style="font-size:${fs}px">${CN[c]}</text>`}).join('');
  const gws=new Set(list.map(x=>x.main.gw.code));
- h+=Object.entries(GWLL).map(([c,ll])=>{const [x,y]=PXY(ll),on=gws.has(c),s=(z?3.2:4.5)*F;return `<g class="ap${on?' on':''}"><rect x="${x-s/2}" y="${y-s/2}" width="${s}" height="${s}" transform="rotate(45 ${x} ${y})"/>${on||z?`<text x="${x}" y="${y+(z?8:11)*F}" class="apt" style="font-size:${(z?5:9)*F}px;stroke-width:${(z?1.4:2.5)*F}px">${c}</text>`:''}</g>`}).join('');
+ h+=Object.entries(GWLL).map(([c,ll])=>{const [x,y]=PXY(ll),on=gws.has(c),sz=7*u;return `<g class="ap${on?' on':''}"><rect x="${x-sz/2}" y="${y-sz/2}" width="${sz}" height="${sz}" transform="rotate(45 ${x} ${y})"/>${on||Z>2?`<text x="${x}" y="${y+15*u}" class="apt" style="font-size:${10*u}px;stroke-width:${3*u}px">${c}</text>`:''}</g>`}).join('');
  const rs=R.map(r=>{const x=by[r.id];return{r,x,ll:LL[r.id]}}).filter(o=>o.ll).sort((a,b)=>(!!a.x)-(!!b.x));
  const placed=[],labs=[];
- h+=rs.map(({r,x,ll})=>{const [px,py]=PXY(ll);const rad=(z?(x?3.6:2):(x?6:3))*F;
-  if(!x)return `<circle cx="${px}" cy="${py}" r="${rad}" class="rd off" data-add="${r.c}"><title>${r.n} (${CN[r.c]}): לחצו כדי להוסיף את ${CN[r.c]} לחיפוש</title></circle>`;
-  const closed=x.s.closed>=x.s.days,col=closed?'#9aa5b1':priceCol(rank(x.main.pp));let lab=z||best.includes(r.id);if(lab){const dx=(z?22:46)*F,dy=(z?6:13)*F;if(placed.some(([a,b])=>Math.abs(a-px)<dx&&Math.abs(b-py)<dy))lab=false;else placed.push([px,py])}
-  if(lab)labs.push(`<text style="font-size:${(z?5.5:11)*F}px;stroke-width:${(z?1.6:3)*F}px" x="${Math.max(vb[0]+28,Math.min(vb[0]+vb[2]-28,px))}" y="${py-rad-3}" class="rl">${r.n}</text>`);return `<g class="rg${MAPSEL==r.id?' sel':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.n}: ${nis(x.main.pp)} לאדם"><circle cx="${px}" cy="${py}" r="${rad}" fill="${col}" class="rd"/></g>`}).join('')+labs.join('');
- svg.setAttribute('viewBox',vb.join(' '));svg.classList.toggle('zoom',z);svg.innerHTML=h;
- $('mapLeg').innerHTML=`<span>הכי זול</span><i style="background:linear-gradient(90deg,${priceCol(0)},${priceCol(.5)},${priceCol(1)})"></i><span>הכי יקר</span><span class="small">${nis(lo)}–${nis(hi)} לאדם, "${TIERS[q.pr]}"</span><span class="small"><b class="apk"></b> שדה תעופה עם טיסה ישירה</span><span class="small"><b class="offk"></b> אתר במדינה שלא בחיפוש</span>`;
+ h+=rs.map(({r,x,ll})=>{const [px,py]=PXY(ll);const rad=(x?7:3.5)*u;
+  if(!x)return `<circle cx="${px}" cy="${py}" r="${rad}" class="rd off" data-add="${r.c}" style="stroke-width:${u}px"><title>${r.n} (${CN[r.c]}): לחצו כדי להוסיף את ${CN[r.c]} לחיפוש</title></circle>`;
+  const closed=x.s.closed>=x.s.days,col=closed?'#9aa5b1':priceCol(rank(x.main.pp));
+  let lab=Z>=2.2||best.includes(r.id)||r.id==MAPSEL;if(lab){if(placed.some(([a,b])=>Math.abs(a-px)<62*u&&Math.abs(b-py)<(Z>=2.2?30:15)*u)&&r.id!=MAPSEL)lab=false;else placed.push([px,py])}
+  if(lab)labs.push(`<text style="font-size:${12*u}px;stroke-width:${3.2*u}px" x="${px}" y="${py-rad-4*u}" class="rl">${r.n}</text>${Z>=2.2?`<text style="font-size:${10.5*u}px;stroke-width:${3*u}px" x="${px}" y="${py+rad+11*u}" class="rl rp">${nis(x.main.pp)}</text>`:''}`);
+  return `<g class="rg${MAPSEL==r.id?' sel':''}" data-r="${r.id}" tabindex="0" role="button" aria-label="${r.n}: ${nis(x.main.pp)} לאדם"><circle cx="${px}" cy="${py}" r="${rad}" fill="${col}" class="rd" style="stroke-width:${1.6*u}px"/></g>`}).join('')+labs.join('');
+ svg.setAttribute('viewBox',MV.join(' '));svg.innerHTML=h;
+ $('mapLeg').innerHTML=`<span>הכי זול</span><i style="background:linear-gradient(to left,${priceCol(0)},${priceCol(.5)},${priceCol(1)})"></i><span>הכי יקר</span><span class="small">${nis(lo)}–${nis(hi)} לאדם, "${TIERS[q.pr]}"</span><span class="small"><b class="apk"></b> שדה תעופה עם טיסה ישירה</span><span class="small"><b class="offk"></b> אתר במדינה שלא בחיפוש</span><span class="small">K = אלף ₪</span>`;
  mapTip(MAPSEL&&by[MAPSEL],q)}
 function mapTip(x,q){const t=$('mtip');if(!x){t.hidden=true;return}const c=x.main;
  t.hidden=false;t.innerHTML=`<button type="button" class="x" data-close="1" aria-label="סגירה">×</button><b>${x.r.n}</b> <span class="small">${CN[x.r.c]}</span><div class="big">${nis(c.pp)} <span class="small">לאדם, הכל כלול</span></div><div class="small">שלג ${x.s.v}${x.s.closed>=x.s.days?' · סגור בתאריכים':''} · טיסה ל${GW[c.gw.code].n} · העברה ${c.gw.h} ש' · ${x.r.km} ק"מ</div><div class="small">${c.agpp>c.pp?`זול ב-${nis(c.agpp-c.pp)} מחבילה מוכנה`:''}</div><button type="button" class="go" data-go="${x.r.id}">לפרטים והזמנה</button>`}
@@ -554,7 +567,7 @@ const nis=v=>'₪'+Math.round(v).toLocaleString('he-IL');
 const KEY='skiFinder.v1';
 const POP=['BG','GE','FR','AT','IT','AD','CH'],EXTRA=Object.keys(CN).filter(k=>!POP.includes(k));
 let savedFx=0,showAll=false,focus=null,countries=new Set(POP),added=new Set();
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['dep','ret','ad','kd','lv','sp','gear','pr','fx','bd'])if(s[k]!=null)$(k).value=s[k];if(s.fxr){$('fxr').value=s.fxr;savedFx=1}if(s.bag!=null)$('bag').checked=s.bag;if(s.cc2)countries=new Set(s.cc2);if(s.added)added=new Set(s.added);if(s.days)$('days').dataset.v=s.days}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['dep','ret','ad','kd','lv','sp','gear','pr','fx','bd'])if(s[k]!=null)$(k).value=s[k];if(s.fxr){$('fxr').value=s.fxr;savedFx=1}if(s.bag!=null)$('bag').checked=s.bag;if(s.conn!=null)$('conn').checked=s.conn;if(s.cc2)countries=new Set(s.cc2);if(s.added)added=new Set(s.added);if(s.days)$('days').dataset.v=s.days}}catch(e){}
 function drawCC(){const shown=[...POP,...EXTRA.filter(k=>added.has(k))],rest=EXTRA.filter(k=>!added.has(k));
  $('cc').innerHTML=shown.map(k=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${countries.has(k)}">${CN[k]}</button>`).join('')+(rest.length?`<button type="button" class="chip add" data-more="1" aria-expanded="${$('ccMore').classList.contains('open')}">+ עוד מדינות</button>`:'');
  $('ccMore').innerHTML=rest.length?'<span>להוסיף לחיפוש:</span>'+rest.map(k=>`<button type="button" class="chip" data-add="${k}">+ ${CN[k]}</button>`).join(''):'';if(!rest.length)$('ccMore').classList.remove('open')}
@@ -566,7 +579,7 @@ function readQ(){
  const sel=$('days'),prev=+(sel.dataset.v||sel.value||0),def=n<=4?n:n-1;
  sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
  sel.value=prev&&prev<=n?prev:def;sel.dataset.v=sel.value;
- return{dep,ret,n,bag:$('bag').checked,days:+sel.value,ad:Math.min(12,Math.max(1,+$('ad').value||1)),kd:Math.min(8,Math.max(0,+$('kd').value||0)),lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:+$('pr').value,flex:+$('fx').value,bd:+$('bd').value||0,fx:+$('fxr').value||3.6}
+ return{dep,ret,n,bag:$('bag').checked,conn:$('conn').checked,days:+sel.value,ad:Math.min(12,Math.max(1,+$('ad').value||1)),kd:Math.min(8,Math.max(0,+$('kd').value||0)),lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:+$('pr').value,flex:+$('fx').value,bd:+$('bd').value||0,fx:+$('fxr').value||3.6}
 }
 
 function evalAll(q){
@@ -577,9 +590,10 @@ function evalAll(q){
  const minpp=Math.min(...list.map(x=>x.main.pp));
  for(const x of list){const fit=x.r.lv.includes(q.lv)?1:.4;
   x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+Math.min(8,x.r.km/25)+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?(x.s.closed>=x.s.days?100:30):0);
+  x.qscore=x.s.v*.3+fit*10+Math.min(8,x.r.km/25)*1.5+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?(x.s.closed>=x.s.days?100:30):0);
   x.over=q.bd&&x.main.pp>q.bd}
- const SK={best:(a,b)=>b.score-a.score,price:(a,b)=>a.main.pp-b.main.pp,snow:(a,b)=>b.s.v-a.s.v,near:(a,b)=>(a.main.gw.h-b.main.gw.h)||(a.main.pp-b.main.pp)}[SORT]||((a,b)=>b.score-a.score);
- list.sort((a,b)=>(a.over-b.over)||((a.s.closed>=a.s.days)-(b.s.closed>=b.s.days))||SK(a,b));
+ const SK={best:q.bd?(a,b)=>(b.qscore-a.qscore)||(a.main.pp-b.main.pp):(a,b)=>b.score-a.score,price:(a,b)=>a.main.pp-b.main.pp,snow:(a,b)=>b.s.v-a.s.v,near:(a,b)=>(a.main.gw.h-b.main.gw.h)||(a.main.pp-b.main.pp)}[SORT]||((a,b)=>b.score-a.score);
+ list.sort((a,b)=>(a.over-b.over)||((a.s.closed>=a.s.days)-(b.s.closed>=b.s.days))||(a.over&&b.over&&SORT=='best'?a.main.pp-b.main.pp:SK(a,b)));
  return list;
 }
 
@@ -624,7 +638,7 @@ function card(x,i,q){
   <div class="vs ${d<0?'g':'b'}">${d<0?'זול ב-'+nis(-d)+' מחבילה מוכנה':'יקר ב-'+nis(d)+' מחבילה מוכנה'}</div></div>`}).join('');
  const f=g.f;
  const det=[
-   [f.live,`${GW[g.code].n} (${g.code}), ישירה · ${nis(f.base)} לאדם${f.bg?` + מזוודה כ-${nis(f.bg)} (הערכה)`:''}${f.alt?` · <span class="flag">אין טיסה ישירה ביום הזה; המחיר ליציאה ב-${fd(f.alt)}</span>`:''}${f.exact?' · מחיר מדויק לתאריכים שלך':f.live&&q.n!=7?' · מחיר חי לטיסה של 7 לילות':''}`],
+   [f.live,f.conn?`${GW[g.code].n} (${g.code}), <b>עם עצירה</b>${f.conn.air?` (למשל ${esc(f.conn.air)}${f.conn.dur?`, כ-${f.conn.dur.replace('hr','שע׳').replace('min','דק׳')} לכיוון`:''})`:''} · ${nis(f.base)} לאדם${f.conn.save?` · זול ב-${nis(f.conn.save)} מהטיסה הישירה`:' · אין טיסה ישירה ביום הזה'}${f.bg?` + מזוודה כ-${nis(f.bg)} (הערכה)`:''}`:`${GW[g.code].n} (${g.code}), ישירה · ${nis(f.base)} לאדם${f.bg?` + מזוודה כ-${nis(f.bg)} (הערכה)`:''}${f.alt?` · <span class="flag">אין טיסה ישירה ביום הזה; המחיר ליציאה ב-${fd(f.alt)}</span>`:''}${f.exact?' · מחיר מדויק לתאריכים שלך':f.live&&q.n!=7?' · מחיר חי לטיסה של 7 לילות':''}`],
    [0,`שאטל משותף כ-${g.h} שעות לכל כיוון`],
    [c.stLive,(sel<2?`${q.n} לילות, ${(q.ad+q.kd)<=4?'דירה אחת':Math.ceil((q.ad+q.kd)/4)+' דירות'} לכל הקבוצה${(q.ad+q.kd)>1?` (המחיר מתחלק בין ${(q.ad+q.kd)})`:''}`:`${q.n} לילות, ארוחת בוקר וערב, ${(q.ad+q.kd)==1?'חדר זוגי לאדם אחד (משלם כמעט על כל החדר)':'חדרים זוגיים משותפים'}`)+(c.stExact?' · מחיר Booking מדויק לתאריכים ולהרכב שלך':c.stLive?` · לפי מחירי ${sel<2&&c.pick&&c.pick.src=='a'?'Airbnb':'Booking'}, מותאם עונתית לתאריכים שלך`:'')+(c.fr.includes('nosat')?' · בצרפת דירות נסגרות לרוב משבת לשבת':'')],
    [0,sel<2?`ארוחות בוקר וערב מקניות בסופר ובישול, ומדי פעם ערב בחוץ. הערכה: ₪${FOOD[r.c]} לאדם ליום לפי רמת המחירים ב${CN[r.c]} (ילד: 70%)`:'כלול בחצי פנסיון'],
@@ -634,8 +648,8 @@ function card(x,i,q){
  const xx={...x,main:c};
  return `<article class="card${x.over?' over':''}">
  <div class="ch"><h3><span class="rank">${i+1}</span>${r.n} <span class="small">${CN[r.c]}</span></h3>${snowHtml(x.s)}</div>
- <div class="meta"><span>טיסה ל<b>${GW[g.code].n}</b> ${f.exact?'<span class="lv on">נסרק לתאריכים שלך</span>':f.live?'<span class="lv on">ישירה, מחיר חי</span>':''}</span><span>העברה <b>${g.h} ש'</b></span><span><b>${r.km}</b> ק"מ מסלולים</span><span><b>${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</b> מ'</span><span>${r.note}</span>${q.sp!='ski'&&SBN[r.id]?`<span class="lv on" style="white-space:normal">טוב לסנובורד: ${SBN[r.id]}</span>`:''}${x.over?'<span class="flag">מעל התקציב</span>':''}</div>
- <div class="incl"><b>מחיר לאדם לכל החופשה (${fd(q.dep)}–${fd(add(q.dep,q.n))}), כולל:</b> טיסה ישירה הלוך-חזור${q.bag?" עם מזוודה":""}, העברות, ${q.n} לילות, סקי פס ל-${Math.min(q.days,q.n)} ימים, ${q.gear=='own'?'דמי הטסת ציוד משלכם':q.sp=='sb'?'השכרת סנובורד':'השכרת ציוד'}, אוכל (בדירה) או חצי פנסיון (במלון). <b>לא כולל:</b> ביטוח, שיעורים, צהריים.</div>
+ <div class="meta"><span>טיסה ל<b>${GW[g.code].n}</b> ${f.conn?'<span class="lv on">עם עצירה, מחיר חי</span>':f.exact?'<span class="lv on">נסרק לתאריכים שלך</span>':f.live?'<span class="lv on">ישירה, מחיר חי</span>':''}</span><span>העברה <b>${g.h} ש'</b></span><span><b>${r.km}</b> ק"מ מסלולים</span><span><b>${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</b> מ'</span><span>${r.note}</span>${q.sp!='ski'&&SBN[r.id]?`<span class="lv on" style="white-space:normal">טוב לסנובורד: ${SBN[r.id]}</span>`:''}${x.over?'<span class="flag">מעל התקציב</span>':''}</div>
+ <div class="incl"><b>מחיר לאדם לכל החופשה (${fd(q.dep)}–${fd(add(q.dep,q.n))}), כולל:</b> טיסה ${f.conn?'עם עצירה':'ישירה'} הלוך-חזור${q.bag?" עם מזוודה":""}, העברות, ${q.n} לילות, סקי פס ל-${Math.min(q.days,q.n)} ימים, ${q.gear=='own'?'דמי הטסת ציוד משלכם':q.sp=='sb'?'השכרת סנובורד':'השכרת ציוד'}, אוכל (בדירה) או חצי פנסיון (במלון). <b>לא כולל:</b> ביטוח, שיעורים, צהריים.</div>
  <div class="tix">${tix}</div>
  ${actsHtml(x,q)}
  <div class="lg"><span class="lgt">הפס הצבעוני מראה ממה מורכב המחיר:</span>${SEG.map(([n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('')}</div>
@@ -645,9 +659,10 @@ function card(x,i,q){
  <div class="links" style="margin-top:10px">${links(r,q,g.code,sel)}</div></details>
  </article>`;
 }
-$('res').addEventListener('click',e=>{const t=e.target.closest('.tk[data-t]');if(!t)return;cardTier[t.dataset.id]=+t.dataset.t;openCards.add(t.dataset.id);render()});
+$('res').addEventListener('click',e=>{const t=e.target.closest('.tk[data-t]');if(!t)return;cardTier[t.dataset.id]=+t.dataset.t;openCards.add(t.dataset.id);focus=t.dataset.id;render()});
 $('res').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('.tk[data-t]')){e.preventDefault();e.target.click()}});
-$('res').addEventListener('toggle',e=>{const d=e.target;if(d.tagName=='DETAILS'&&d.dataset.id){d.open?openCards.add(d.dataset.id):openCards.delete(d.dataset.id)}},true);
+$('res').addEventListener('toggle',e=>{const d=e.target;if(d.tagName=='DETAILS'&&d.dataset.id){if(d.open){openCards.add(d.dataset.id);if(focus!=d.dataset.id){focus=d.dataset.id;const q=readQ(),x=lastList.find(x=>x.r.id==focus);if(x){$('sd').value=focus;$('datesH').textContent=`כמה עולה לצאת ביום אחר: ${x.r.n}`;try{stripFor(x,q);drawCal(x,q)}catch(err){}}}}else openCards.delete(d.dataset.id)}},true);
+$('dvTog').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!b)return;const c=b.dataset.dv=='cal';$('dvCal').hidden=!c;$('dvCols').hidden=c;$('dvTog').querySelectorAll('[data-dv]').forEach(x=>x.setAttribute('aria-pressed',x==b))});
 
 function stripFor(x,q){
  const pts=[];for(let o=-q.flex;o<=q.flex;o++){const d=add(q.dep,o);if(sd(d)<1115)continue;pts.push({o,d,c:cost(x.r,q,d,q.pr),s:snow(x.r,d,q.days)})}
@@ -689,6 +704,10 @@ function tipsFor(list,q,pts){
  if(alt)add_('save',`${alt.r.n} במקום ${top.r.n}`,`שלג דומה (${alt.s.v}), טיסה ל${GW[alt.main.gw.code].n}. החיסכון הוא על כל החופשה באותם תאריכים.`,top.main.pp-alt.main.pp);
  const cheapF=list.filter(x=>x.main.gw.f.live&&!x.over).sort((a,b)=>a.main.gw.f.base-b.main.gw.f.base)[0];
  if(cheapF&&cheapF.r.id!=top.r.id&&(!alt||cheapF.r.id!=alt.r.id))add_('info',`הטיסה הישירה הזולה לתאריכים האלה: ${GW[cheapF.main.gw.code].n}`,`${nis(cheapF.main.gw.f.base)} לאדם, טיסה ישירה הלוך-חזור בלי מזוודה (טיסה בלבד), בדרך ל${cheapF.r.n}.`);
+ // 3b. connections
+ {const f=top.main.gw.f,G=GW[top.main.gw.code].n;
+  if(q.conn&&f.conn)add_('save',f.conn.save?`טיסה עם עצירה ל${G} חוסכת ${nis(f.conn.save)} לאדם`:`אין טיסה ישירה ל${G} ב-${fd(q.dep)}: יש עם עצירה`,`הלוך-חזור ב-${nis(f.conn.p)} לאדם${f.conn.air?`, למשל ${esc(f.conn.air)}`:''}${f.conn.dur?`, כ-${f.conn.dur.replace('hr','שעות').replace('min','דקות')} לכל כיוון במקום כ-4 שעות בטיסה ישירה`:''}. בעצירה כדאי לוודא שהמזוודה עוברת ישר ליעד ושיש לפחות שעה וחצי בין הטיסות.`,f.conn.save?f.conn.save*(q.ad+q.kd):0);
+  else if(!q.conn&&f.cn)add_('save',f.cn.none?`אין טיסה ישירה ל${G} ביום הזה, אבל יש עם עצירה`:`טיסה עם עצירה ל${G} זולה ב-${nis(f.cn.save)} לאדם`,`הלוך-חזור ב-${nis(f.cn.p)} לאדם${f.cn.dur?`, כ-${f.cn.dur.replace('hr','שעות').replace('min','דקות')} לכל כיוון`:''}. סמנו למעלה "כולל טיסות עם עצירה" כדי שהמחירים יחושבו כך.`,f.cn.save?f.cn.save*(q.ad+q.kd):0)}
  // 4. vs ready-made packages
  const ag=top.main.pp-top.main.agpp;
  if(ag>0)add_('warn',`כאן חבילה מוכנה כנראה משתלמת יותר`,`ב${top.r.n}, בסגנון "${TIERS[q.pr]}", חברות הסקי מוכרות בערך ב-${nis(top.main.agpp)} לאדם, בזכות טיסות שכר ומחירי מלון קבוצתיים. סגירה עצמאית בדירה זולה: ${nis(top.t[0].pp)} לאדם.`+pkgSrc(top.r));
@@ -857,7 +876,7 @@ ${text.slice(0,12000)}`;
 function render(){
  const q=readQ();
  renderOffer();renderMkt();
- try{localStorage.setItem(KEY,JSON.stringify({dep:$('dep').value,ret:$('ret').value,ad:$('ad').value,kd:$('kd').value,lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:$('pr').value,fx:$('fx').value,bd:$('bd').value,fxr:$('fxr').value,bag:$('bag').checked,days:$('days').value,cc2:[...countries],added:[...added]}))}catch(e){}
+ try{localStorage.setItem(KEY,JSON.stringify({dep:$('dep').value,ret:$('ret').value,ad:$('ad').value,kd:$('kd').value,lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:$('pr').value,fx:$('fx').value,bd:$('bd').value,fxr:$('fxr').value,bag:$('bag').checked,conn:$('conn').checked,days:$('days').value,cc2:[...countries],added:[...added]}))}catch(e){}
  if(!render._cal){render._cal=1;try{computeCal()}catch(e){};render._cal=0}
  const list=evalAll(q);lastList=list;watchKey(q);
  if(!list.length){$('res').innerHTML='<p>לא נבחרה אף מדינה.</p>';$('tips').innerHTML='';$('strip').innerHTML='';$('lbls').innerHTML='';$('cmp').innerHTML='';return}
@@ -869,8 +888,9 @@ function render(){
  $('tips').innerHTML=tipsHtml(tipsFor(list,q,pts));
  const shown=showAll?list:list.slice(0,5);
  $('resSub').textContent=`${q.ad} מבוגרים${q.kd?' ו-'+q.kd+' ילדים':''} · ${q.days} ימי סקי · מדורג לפי מחיר ב"${TIERS[q.pr]}", שלג, התאמה לרמה ומשך ההעברה. "חי" = מחיר שנסרק; השאר הערכה.`;
+ if(q.bd){const ok=list.filter(x=>!x.over&&!(x.s.closed>=x.s.days));$('budgetNote').hidden=false;$('budgetNote').innerHTML=ok.length?`<b>בתקציב ${nis(q.bd)} לאדם נכנסים ${ok.length} מתוך ${list.length} יעדים.</b> ${SORT=='best'?'הם מסודרים לפי מה שהכי שווה בתוך התקציב (שלג, גודל האתר, זמן העברה והתאמה לרמה), לא לפי מחיר.':''} הכי מומלץ: <b>${ok[0].r.n}</b> (${nis(ok[0].main.pp)}).${ok.length<3?' כדי לקבל יותר אפשרויות, נסו "דירה זולה" או תאריכים אחרים.':''}`:`<b>אף יעד לא נכנס בתקציב ${nis(q.bd)} לאדם</b> ב"${TIERS[q.pr]}". הזול ביותר: ${[...list].sort((a,b)=>a.main.pp-b.main.pp)[0].r.n} ב-${nis(Math.min(...list.map(x=>x.main.pp)))}. נסו דירה זולה, פחות ימי סקי או מדינות נוספות.`}else $('budgetNote').hidden=true;
  $('res').innerHTML=shown.map((x,i)=>card(x,i,q)).join('');
- try{drawMap(list,q)}catch(e){console.error(e)}try{drawCal(fx,q)}catch(e){console.error(e)}try{drawCmp(list,q)}catch(e){console.error(e)}
+ $('datesH').textContent=`כמה עולה לצאת ביום אחר: ${fx.r.n}`;try{drawMap(list,q)}catch(e){console.error(e)}try{drawCal(fx,q)}catch(e){console.error(e)}try{drawCmp(list,q)}catch(e){console.error(e)}
  $('moreBtn').style.display=list.length>5?'':'none';$('moreBtn').textContent=showAll?'הצג רק את 5 הראשונים':`הצג את כל ${list.length} היעדים`;
  $('cmp').innerHTML=`<thead><tr><th>יעד</th><th class="n">לאדם, הכל כלול</th><th class="n">חבילה מוכנה</th><th class="n">שלג</th><th class="n">העברה</th><th>טיסה</th></tr></thead><tbody>${list.map(x=>`<tr data-id="${x.r.id}"><td>${x.r.n}</td><td class="n">${nis(x.main.pp)}</td><td class="n">${nis(x.main.agpp)}</td><td class="n" style="color:${snowCol(x.s.v)}">${x.s.v}</td><td class="n">${x.main.gw.h} ש'</td><td>${GW[x.main.gw.code].n}</td></tr>`).join('')}</tbody>`;
 }
@@ -899,14 +919,25 @@ function scanStatus(){const b=$('scanBtn'),el=$('scanSt');
  else if(st=='done'){const t=new Date(SCAN.at);el.textContent=`נסרק במדויק ב-${t.getDate()}.${t.getMonth()+1} ${P2(t.getHours())}:${P2(t.getMinutes())}. אפשר לסרוק שוב.`}
  else el.textContent='הסריקה נכשלה: '+String(SCAN.msg||'המחשב לא זמין');}
 async function startScan(){const q=readQ(),k=keyOf(q),top=lastList.filter(x=>!x.over).slice(0,6);if(!top.length)return;
- const payload={key:k,dep:iso(q.dep),ret:iso(q.ret),ad:q.ad,kd:q.kd,gw:[...new Set(top.map(x=>x.main.gw.code))],resorts:top.map(x=>({id:x.r.id,ss:BKN[x.r.id]||x.r.en}))};
+ const payload={key:k,conn:!!q.conn,dep:iso(q.dep),ret:iso(q.ret),ad:q.ad,kd:q.kd,gw:[...new Set(top.map(x=>x.main.gw.code))],resorts:top.map(x=>({id:x.r.id,ss:BKN[x.r.id]||x.r.en}))};
  $('scanBtn').disabled=true;$('scanSt').textContent='שולח…';
  try{await DBX.doc('scans/'+k).set({status:'queued',at:new Date().toISOString(),dep:payload.dep,ret:payload.ret,ad:q.ad,kd:q.kd})}catch(e){}
  try{const inp={trigger_id:TRIG,text:JSON.stringify(payload)};if(MCPX.callTool)await MCPX.callTool('Claude Code Remote','fire_trigger',inp);else await (await MCPX.server('Claude Code Remote')).fire_trigger(inp)}
  catch(e){$('scanSt').textContent='הסריקה המדויקת זמינה רק לבעל האפליקציה. המחירים כאן מתעדכנים פעמיים בשבוע, ובכל שורה בפירוט יש קישור שפותח את המחיר החי לתאריכים שלך.';$('scanBtn').disabled=false}}
 $('scanBtn').addEventListener('click',startScan);
 let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{try{drawMap(lastList,readQ())}catch(e){}},150)}).observe($('map'));
-document.querySelector('.mapctl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;MAPV=b.dataset.v;document.querySelectorAll('.mapctl [data-v]').forEach(x=>x.setAttribute('aria-pressed',x==b));render()});
+document.querySelector('.mapsec .mapctl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v=='eu'){const h=808*mvh();setMV([0,315-h/2,808],true)}else if(v=='alps')setMV([165,203,250],true);else zoomAt(v=='in'?.6:1/.6)});
+{const svg=$('map');const pts=new Map();let start=null,moved=false,rdT;
+ const toVB=(cx,cy)=>{const r=svg.getBoundingClientRect();return[MV[0]+(cx-r.left)/r.width*MV[2],MV[1]+(cy-r.top)/r.height*MV[3]]};
+ svg.addEventListener('wheel',e=>{e.preventDefault();const [x,y]=toVB(e.clientX,e.clientY);zoomAt(e.deltaY<0?.8:1.25,x,y)},{passive:false});
+ svg.addEventListener('pointerdown',e=>{pts.set(e.pointerId,[e.clientX,e.clientY]);moved=false;start={mv:MV.slice(),pts:new Map(pts)};});
+ svg.addEventListener('pointermove',e=>{if(!pts.has(e.pointerId)||!start)return;pts.set(e.pointerId,[e.clientX,e.clientY]);const r=svg.getBoundingClientRect();
+  if(pts.size==1&&start.pts.size==1){const [sx,sy]=[...start.pts.values()][0];const dx=e.clientX-sx,dy=e.clientY-sy;if(Math.abs(dx)+Math.abs(dy)>4){moved=true;svg.setPointerCapture(e.pointerId)}if(moved)setMV([start.mv[0]-dx/r.width*start.mv[2],start.mv[1]-dy/r.height*start.mv[3],start.mv[2]],false)}
+  else if(pts.size==2&&start.pts.size==2){moved=true;const [a,b]=[...pts.values()],[a0,b0]=[...start.pts.values()];const d=Math.hypot(a[0]-b[0],a[1]-b[1]),d0=Math.hypot(a0[0]-b0[0],a0[1]-b0[1]);if(d0>0){const k=d0/d;const cx=(a0[0]+b0[0])/2,cy=(a0[1]+b0[1])/2;const vx=start.mv[0]+(cx-r.left)/r.width*start.mv[2],vy=start.mv[1]+(cy-r.top)/r.height*start.mv[3];const nw=Math.max(70,Math.min(808,start.mv[2]*k)),kk=nw/start.mv[2];setMV([vx-(vx-start.mv[0])*kk,vy-(vy-start.mv[1])*kk,nw],false)}}
+  e.preventDefault()});
+ const up=e=>{pts.delete(e.pointerId);if(!pts.size){if(moved){clearTimeout(rdT);rdT=setTimeout(()=>drawMap(lastList,readQ()),30)}start=null}else start={mv:MV.slice(),pts:new Map(pts)}};
+ svg.addEventListener('pointerup',up);svg.addEventListener('pointercancel',up);
+ svg.addEventListener('click',e=>{if(moved){e.stopImmediatePropagation();moved=false}},true)}
 $('map').addEventListener('click',e=>{const g=e.target.closest('[data-r]');if(g){MAPSEL=g.dataset.r==MAPSEL?null:g.dataset.r;focus=MAPSEL||focus;render();return}
  const a=e.target.closest('[data-add]')||e.target.closest('.mc');if(a){const c=a.dataset.add||a.dataset.c;if(!a.dataset.add&&countries.has(c)&&countries.size>1)countries.delete(c);else{countries.add(c);if(EXTRA.includes(c))added.add(c)}drawCC();render()}});
 $('map').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.target.matches('[data-r]')){e.preventDefault();e.target.dispatchEvent(new MouseEvent('click',{bubbles:true}))}});
