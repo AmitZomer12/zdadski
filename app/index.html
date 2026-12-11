@@ -76,7 +76,7 @@ a{color:var(--blue2)}
     <form class="form" id="f" autocomplete="off">
       <label>יציאה<input type="date" id="dep" value="2027-01-17"></label>
       <label>חזרה<input type="date" id="ret" value="2027-01-24"></label>
-      <label>ימי סקי<select id="days"></select></label>
+      <label>ימי גלישה<select id="days"></select></label>
       <label>מבוגרים<input type="number" id="ad" min="1" max="12" value="2" inputmode="numeric"></label>
       <label>ילדים (4–12)<input type="number" id="kd" min="0" max="8" value="0" inputmode="numeric"></label>
       <label>רמה<select id="lv"><option value="beg">מתחילים</option><option value="int" selected>בינוניים</option><option value="adv">מתקדמים</option><option value="fam">משפחה עם ילדים</option></select></label>
@@ -84,6 +84,8 @@ a{color:var(--blue2)}
       <label>גמישות בתאריכים<select id="fx"><option value="0">אין</option><option value="3">±3 ימים</option><option value="7" selected>±7 ימים</option><option value="14">±14 ימים</option></select></label>
       <label>תקציב לאדם (₪)<input type="number" id="bd" min="0" step="250" placeholder="ללא הגבלה" inputmode="numeric"></label>
       <label>שער יורו (₪)<span class="fxrow"><input type="number" id="fxr" min="2" max="6" step="0.01" value="3.60"><button type="button" id="fxBtn" class="fxbtn" title="עדכן לשער העדכני">עדכן</button></span><small id="fxNote" class="fxnote"></small></label>
+      <label>גולשים ב<select id="sp"><option value="ski">סקי</option><option value="sb">סנובורד</option><option value="mix">גם וגם</option></select></label>
+      <label>ציוד<select id="gear"><option value="rent">שוכרים באתר</option><option value="own">מביאים ציוד משלנו בטיסה</option></select></label>
       <label class="chk"><input type="checkbox" id="bag" checked><span>מזוודה 20 ק"ג לכל נוסע</span></label>
       <div style="grid-column:1/-1"><div style="font-size:14px;color:#e4effa;margin-bottom:4px">מדינות</div><div class="chips" id="cc"></div><div class="morec" id="ccMore"></div></div>
       <div class="scanbox"><button type="button" id="scanBtn" class="scanbtn">חפש מחירים חיים לתאריכים האלה</button><span id="scanSt" class="scanst">בודק אם אפשר לסרוק מכאן…</span></div>
@@ -296,6 +298,7 @@ const AGW={BG:4500,GE:4500,IT:6000,AT:7500,FR:8000,AD:5800,CH:9000,RO:4000,PL:40
 const SD={tignes:1799,valgardena:1449,tonale:1599,lesarcs:1499,mayrhofen:1549,bansko:1399,valthorens:1449,ischgl:1999,gudauri:1129,andorra:1349,stanton:1849};
 const FOOD={BG:70,GE:70,FR:140,AT:130,IT:110,AD:110,CH:170,RO:70,PL:75,SK:80,RS:70};
 // g:[iata,hours,transfer EUR pp RT] apt:₪/night for 4 (fallback), h3/h4:₪ pp/night half board (fallback), pass:6-day EUR, pk:source, rent:EUR/day
+const SBN={laax:'מהפארקים הטובים באירופה, האתר מארח את תחרות Laax Open',mayrhofen:'פארק Penken הגדול והמוכר',livigno:'פארק Mottolino, מהטובים באיטליה',les2alpes:'פארק על הקרחון, פתוח גם בסוף העונה',gudauri:'שטח פתוח ושלג עמוק לפרירייד',stanton:'שטח פרירייד מעולה למתקדמים',saalbach:'כמה פארקים פזורים באתר',ischgl:'פארק גדול ומתוחזק',tignes:'פארק גדול וקרחון',valthorens:'פארק ושטח פתוח רחב',kopaonik:'פארק טוב במחיר נמוך',bansko:'פארק קטן, מתאים למתחילים'};
 const R=[
  {id:'bansko',n:'בנסקו',en:'Bansko',c:'BG',g:[['SOF',2.5,40]],km:75,lo:990,hi:2600,apt:260,h3:200,h4:340,pass:341,pk:'מחיר 2025/26',rent:18,lv:['beg','int','fam'],op:1212,cl:1612,note:'עיירה חיה עם אפרה-סקי זול; תורים לגונדולה בבוקר'},
  {id:'borovets',n:'בורובץ',en:'Borovets',c:'BG',g:[['SOF',1.3,30]],km:58,lo:1300,hi:2560,apt:280,h3:210,h4:360,pass:279,pk:'מפורסם',rent:18,lv:['beg','fam'],op:1215,cl:1605,note:'הכי קרוב לשדה התעופה; מתאים לסופ"ש'},
@@ -390,7 +393,7 @@ function cost(r,q,dep,tier,sxo){
  if(tier<2)fo=FOOD[r.c]*n*(A+.7*K);
  const mid=add(dep,Math.floor(n/2));
  const ps=r.pass*X*Math.pow(days/6,.85)*pM(mid)*(A+.7*K);
- const rn=r.rent*X*days*(A+.65*K)*(tier==0?.8:1);
+ const rn=q.gear=='own'?(best.f.lc?100:40)*X*(A+K):r.rent*X*days*(A+.65*K)*(tier==0?.8:1)*(q.sp=='sb'?1.1:q.sp=='mix'?1.05:1);
  const parts=[fl,tr,st,fo,ps,rn],tot=parts.reduce((a,b)=>a+b,0);
  let am=0;for(let i=0;i<n;i++)am+=aM(add(dep,i),r);am/=n;
  const sea=(.45+.35*am+.2*(fM(dep)+fM(ret))/2);
@@ -405,7 +408,7 @@ const nis=v=>'₪'+Math.round(v).toLocaleString('he-IL');
 const KEY='skiFinder.v1';
 const POP=['BG','GE','FR','AT','IT','AD','CH'],EXTRA=Object.keys(CN).filter(k=>!POP.includes(k));
 let savedFx=0,showAll=false,focus=null,countries=new Set(POP),added=new Set();
-try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['dep','ret','ad','kd','lv','pr','fx','bd'])if(s[k]!=null)$(k).value=s[k];if(s.fxr){$('fxr').value=s.fxr;savedFx=1}if(s.bag!=null)$('bag').checked=s.bag;if(s.cc2)countries=new Set(s.cc2);if(s.added)added=new Set(s.added);if(s.days)$('days').dataset.v=s.days}}catch(e){}
+try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['dep','ret','ad','kd','lv','sp','gear','pr','fx','bd'])if(s[k]!=null)$(k).value=s[k];if(s.fxr){$('fxr').value=s.fxr;savedFx=1}if(s.bag!=null)$('bag').checked=s.bag;if(s.cc2)countries=new Set(s.cc2);if(s.added)added=new Set(s.added);if(s.days)$('days').dataset.v=s.days}}catch(e){}
 function drawCC(){const shown=[...POP,...EXTRA.filter(k=>added.has(k))],rest=EXTRA.filter(k=>!added.has(k));
  $('cc').innerHTML=shown.map(k=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${countries.has(k)}">${CN[k]}</button>`).join('')+(rest.length?`<button type="button" class="chip add" data-more="1" aria-expanded="${$('ccMore').classList.contains('open')}">+ עוד מדינות</button>`:'');
  $('ccMore').innerHTML=rest.length?'<span>להוסיף לחיפוש:</span>'+rest.map(k=>`<button type="button" class="chip" data-add="${k}">+ ${CN[k]}</button>`).join(''):'';if(!rest.length)$('ccMore').classList.remove('open')}
@@ -417,7 +420,7 @@ function readQ(){
  const sel=$('days'),prev=+(sel.dataset.v||sel.value||0),def=n<=4?n:n-1;
  sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
  sel.value=prev&&prev<=n?prev:def;sel.dataset.v=sel.value;
- return{dep,ret,n,bag:$('bag').checked,days:+sel.value,ad:Math.max(1,+$('ad').value||1),kd:Math.max(0,+$('kd').value||0),lv:$('lv').value,pr:+$('pr').value,flex:+$('fx').value,bd:+$('bd').value||0,fx:+$('fxr').value||3.6}
+ return{dep,ret,n,bag:$('bag').checked,days:+sel.value,ad:Math.max(1,+$('ad').value||1),kd:Math.max(0,+$('kd').value||0),lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:+$('pr').value,flex:+$('fx').value,bd:+$('bd').value||0,fx:+$('fxr').value||3.6}
 }
 
 function evalAll(q){
@@ -427,7 +430,7 @@ function evalAll(q){
  if(!list.length)return list;
  const minpp=Math.min(...list.map(x=>x.main.pp));
  for(const x of list){const fit=x.r.lv.includes(q.lv)?1:.4;
-  x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?30:0);
+  x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?30:0);
   x.over=q.bd&&x.main.pp>q.bd}
  list.sort((a,b)=>(a.over-b.over)||(b.score-a.score));
  return list;
@@ -479,13 +482,13 @@ function card(x,i,q){
    [c.stLive,(sel<2?`${q.n} לילות בדירה`:`${q.n} לילות, ארוחת בוקר וערב`)+(c.stExact?' · מחיר Booking מדויק לתאריכים ולהרכב שלך':c.stLive?` · לפי מחירי ${sel<2&&c.pick&&c.pick.src=='a'?'Airbnb':'Booking'}, מותאם עונתית לתאריכים שלך`:'')+(c.fr.includes('nosat')?' · בצרפת דירות נסגרות לרוב משבת לשבת':'')],
    [0,sel<2?`ארוחות בוקר וערב מקניות בסופר ובישול, ומדי פעם ערב בחוץ. הערכה: ₪${FOOD[r.c]} לאדם ליום לפי רמת המחירים ב${CN[r.c]} (ילד: 70%)`:'כלול בחצי פנסיון'],
    [0,`${q.days} ימים · ${r.pass}€ ל-6 ימים (${r.pk||'הערכה'})`],
-   [0,`${q.days} ימים · כ-${r.rent}€ ליום${sel==0?' בהזמנה מוקדמת אונליין':''}`]];
+   [0,q.gear=='own'?`ציוד משלכם: דמי ציוד ספורט בטיסה, כ-${f.lc?'50':'20'}€ לכל כיוון לאדם (הערכה; לבדוק בחברת התעופה)`:`${q.days} ימים · ${q.sp=='sb'?'סנובורד ומגפיים':q.sp=='mix'?'סקי או סנובורד':'סקי, מגפיים ומקלות'}, כ-${Math.round(r.rent*(q.sp=='sb'?1.1:q.sp=='mix'?1.05:1))}€ ליום${sel==0?' בהזמנה מוקדמת אונליין':''}`]];
  const rows=SEG.map(([n,col],j)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-inline-end:6px"></i>${n} ${j<4&&j!=1&&j!=3?LB(det[j][0]):''}</td><td>${det[j][1]}</td><td class="n">${nis(c.parts[j])}</td></tr>`).join('');
  const xx={...x,main:c};
  return `<article class="card${x.over?' over':''}">
  <div class="ch"><h3><span class="rank">${i+1}</span>${r.n} <span class="small">${CN[r.c]}</span></h3>${snowHtml(x.s)}</div>
- <div class="meta"><span>טיסה ל<b>${GW[g.code].n}</b> ${f.exact?'<span class="lv on">נסרק לתאריכים שלך</span>':f.live?'<span class="lv on">ישירה, מחיר חי</span>':''}</span><span>העברה <b>${g.h} ש'</b></span><span><b>${r.km}</b> ק"מ מסלולים</span><span><b>${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</b> מ'</span><span>${r.note}</span>${x.over?'<span class="flag">מעל התקציב</span>':''}</div>
- <div class="incl"><b>מחיר לאדם לכל החופשה (${fd(q.dep)}–${fd(add(q.dep,q.n))}), כולל:</b> טיסה ישירה הלוך-חזור${q.bag?" עם מזוודה":""}, העברות, ${q.n} לילות, סקי פס וציוד ל-${Math.min(q.days,q.n)} ימים, אוכל (בדירה) או חצי פנסיון (במלון). <b>לא כולל:</b> ביטוח, שיעורים, צהריים.</div>
+ <div class="meta"><span>טיסה ל<b>${GW[g.code].n}</b> ${f.exact?'<span class="lv on">נסרק לתאריכים שלך</span>':f.live?'<span class="lv on">ישירה, מחיר חי</span>':''}</span><span>העברה <b>${g.h} ש'</b></span><span><b>${r.km}</b> ק"מ מסלולים</span><span><b>${r.lo.toLocaleString()}–${r.hi.toLocaleString()}</b> מ'</span><span>${r.note}</span>${q.sp!='ski'&&SBN[r.id]?`<span class="lv on" style="white-space:normal">טוב לסנובורד: ${SBN[r.id]}</span>`:''}${x.over?'<span class="flag">מעל התקציב</span>':''}</div>
+ <div class="incl"><b>מחיר לאדם לכל החופשה (${fd(q.dep)}–${fd(add(q.dep,q.n))}), כולל:</b> טיסה ישירה הלוך-חזור${q.bag?" עם מזוודה":""}, העברות, ${q.n} לילות, סקי פס ל-${Math.min(q.days,q.n)} ימים, ${q.gear=='own'?'דמי הטסת ציוד משלכם':q.sp=='sb'?'השכרת סנובורד':'השכרת ציוד'}, אוכל (בדירה) או חצי פנסיון (במלון). <b>לא כולל:</b> ביטוח, שיעורים, צהריים.</div>
  <div class="tix">${tix}</div>
  <div class="lg"><span class="lgt">הפס הצבעוני מראה ממה מורכב המחיר:</span>${SEG.map(([n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('')}</div>
  <details data-id="${r.id}"${openCards.has(r.id)?' open':''}><summary>פירוט "${TIERS[sel]}", טיסות, מקומות לינה וקישורים להזמנה <span class="small">(לחצו על סוג לינה אחר למעלה כדי להחליף)</span></summary>
@@ -542,6 +545,10 @@ function tipsFor(list,q,pts){
  const ag=top.main.pp-top.main.agpp;
  if(ag>0)add_('warn',`כאן חבילה מוכנה כנראה משתלמת יותר`,`ב${top.r.n}, בסגנון "${TIERS[q.pr]}", חברות הסקי מוכרות בערך ב-${nis(top.main.agpp)} לאדם, בזכות טיסות שכר ומחירי מלון קבוצתיים. סגירה עצמאית בדירה זולה: ${nis(top.t[0].pp)} לאדם.`+pkgSrc(top.r));
  else add_('save',`סגירה עצמאית זולה מחבילה מוכנה`,`${top.r.n} בסגנון "${TIERS[q.pr]}" לעומת חבילה דומה של חברת סקי (${top.main.agSrc}).`+pkgSrc(top.r),-ag);
+ // snowboard
+ if(q.sp!='ski'){if(!SBN[top.r.id]){const sb=list.filter(x=>SBN[x.r.id]&&!x.over&&!x.s.closed)[0];if(sb)add_('info',`לסנובורד כדאי לשקול את ${sb.r.n}`,`${SBN[sb.r.id]}. ${nis(sb.main.pp)} לאדם לכל החופשה, לעומת ${nis(top.main.pp)} ב${top.r.n}.`)}
+  if(q.gear=='own'&&g.f.lc)add_('info','להטיס סנובורד בטיסת לואו-קוסט עולה כסף',`בדרך כלל כ-50€ לכל כיוון לאדם. השכרה באתר עולה כ-${Math.round(top.r.rent*1.1)}€ ליום, אז בחופשה קצרה ההשכרה לפעמים זולה יותר.`);
+  else if(q.gear=='rent'&&q.days>=6)add_('info','השכרת סנובורד לשבוע','מגפיים משלכם עושים את ההבדל הכי גדול בנוחות. אפשר להביא רק מגפיים ולשכור קרש.')}
  // 5. warnings by season
  const s1=sd(q.dep),s2=sd(ret);
  if(top.s.v<55){const hi=list.filter(x=>x.s.v>=70).slice(0,3).map(x=>x.r.n).join(', ');add_('warn',`סיכון שלג ב${top.r.n} בתאריכים האלה`,hi?`אתרים גבוהים או עם קרחון בטוחים יותר: ${hi}.`:'')}
@@ -556,7 +563,7 @@ function tipsFor(list,q,pts){
  if(q.n<=4)add_('info','חופשה קצרה: עדיף שדה קרוב',"בורובץ (1.3 ש'), אנגלברג (1.3 ש'), פליין (1.3 ש').");
  if(q.bag&&g.f.lc)add_('info','מזוודה ב-Wizz Air בתשלום',`אם שוכרים ציוד באתר, אפשר אולי להסתפק בטרולי ולחסוך כ-${nis(g.f.bg)} לאדם.`);
  if(new Date()<=new Date(2026,11,14))add_('info','הזמנה מוקדמת בבורובץ עד 14.12','סקי פס 6 ימים ב-225.60€ במקום 279€.');
- add_('info','ביטוח עם הרחבת ספורט חורף','ביטוח נסיעות רגיל לא מכסה פציעות סקי.');
+ add_('info','ביטוח עם הרחבת ספורט חורף',`ביטוח נסיעות רגיל לא מכסה פציעות ${q.sp=='ski'?'סקי':'סנובורד'}.`);
  return T;
 }
 function tipsHtml(T){const G=[['save','איך לחסוך'],['warn','לשים לב'],['info','כדאי לדעת']];
@@ -695,7 +702,7 @@ ${text.slice(0,12000)}`;
 function render(){
  const q=readQ();
  renderOffer();renderMkt();
- try{localStorage.setItem(KEY,JSON.stringify({dep:$('dep').value,ret:$('ret').value,ad:$('ad').value,kd:$('kd').value,lv:$('lv').value,pr:$('pr').value,fx:$('fx').value,bd:$('bd').value,fxr:$('fxr').value,bag:$('bag').checked,days:$('days').value,cc2:[...countries],added:[...added]}))}catch(e){}
+ try{localStorage.setItem(KEY,JSON.stringify({dep:$('dep').value,ret:$('ret').value,ad:$('ad').value,kd:$('kd').value,lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:$('pr').value,fx:$('fx').value,bd:$('bd').value,fxr:$('fxr').value,bag:$('bag').checked,days:$('days').value,cc2:[...countries],added:[...added]}))}catch(e){}
  if(!render._cal){render._cal=1;try{computeCal()}catch(e){};render._cal=0}
  const list=evalAll(q);lastList=list;watchKey(q);
  if(!list.length){$('res').innerHTML='<p>לא נבחרה אף מדינה.</p>';$('tips').innerHTML='';$('strip').innerHTML='';$('lbls').innerHTML='';$('cmp').innerHTML='';return}
