@@ -68,7 +68,7 @@ a{color:var(--blue2)}
 .mkl{list-style:none;margin:0 0 10px;padding:0}.mkl li{display:grid;grid-template-columns:minmax(0,1fr) auto auto;gap:6px 14px;align-items:center;padding:8px 6px;border-top:1px dashed var(--line,#dde5ee)}
 .mkp{display:flex;flex-direction:column;align-items:flex-end;text-align:end}.mkb{display:flex;gap:6px}
 @media(max-width:600px){.mkl li{grid-template-columns:minmax(0,1fr)}.mkp{align-items:flex-start;text-align:start;flex-direction:row;flex-wrap:wrap;gap:4px 10px}}
-.bnote{padding:10px 14px;border-radius:12px;background:#eef8f1;border:1px solid #bfe3cc;margin:6px 0 12px}</style>
+.bnote{padding:10px 14px;border-radius:12px;background:#eef8f1;border:1px solid #bfe3cc;margin:6px 0 12px}.livenote.old{background:#fff4d6;color:#5a4300;border-radius:8px;padding:6px 10px}</style>
 </head>
 <body>
 
@@ -914,7 +914,7 @@ function scanStatus(){const b=$('scanBtn'),el=$('scanSt');
  if(!DBX||!MCPX){b.disabled=true;el.textContent='סריקה לפי חיפוש עובדת כשהאפליקציה פתוחה ב-Claude במחשב שלך. בינתיים מוצגים מחירי הסריקה הקבועה.';return}
  const st=SCAN&&SCAN.status;b.disabled=st=='queued'||st=='running';
  if(!st)el.textContent='התאריכים האלה עוד לא נסרקו במדויק.';
- else if(st=='queued')el.textContent='נשלח לסריקה, מתחיל תוך דקה…';
+ else if(st=='queued'){const age=(Date.now()-new Date(SCAN.at))/6e4;el.textContent=age>4?'הסריקה עוד לא התחילה. כנראה המחשב כבוי, Claude סגור בו, או שהסריקה מחכה לאישור שלך באפליקציית Claude (Scheduled). המחירים כאן הם מהסריקה הקבועה, ובכל יעד יש קישורים למחיר העדכני.':'נשלח לסריקה, מתחיל תוך דקה…';b.disabled=age<=4}
  else if(st=='running')el.textContent='סורק טיסות ולינה לתאריכים שלך (2–6 דקות)…';
  else if(st=='done'){const t=new Date(SCAN.at);el.textContent=`נסרק במדויק ב-${t.getDate()}.${t.getMonth()+1} ${P2(t.getHours())}:${P2(t.getMinutes())}. אפשר לסרוק שוב.`}
  else el.textContent='הסריקה נכשלה: '+String(SCAN.msg||'המחשב לא זמין');}
@@ -925,6 +925,7 @@ async function startScan(){const q=readQ(),k=keyOf(q),top=lastList.filter(x=>!x.
  try{const inp={trigger_id:TRIG,text:JSON.stringify(payload)};if(MCPX.callTool)await MCPX.callTool('Claude Code Remote','fire_trigger',inp);else await (await MCPX.server('Claude Code Remote')).fire_trigger(inp)}
  catch(e){$('scanSt').textContent='הסריקה המדויקת זמינה רק לבעל האפליקציה. המחירים כאן מתעדכנים פעמיים בשבוע, ובכל שורה בפירוט יש קישור שפותח את המחיר החי לתאריכים שלך.';$('scanBtn').disabled=false}}
 $('scanBtn').addEventListener('click',startScan);
+setInterval(()=>{try{scanStatus();liveStatus()}catch(e){}},60000);
 let rzT;new ResizeObserver(()=>{clearTimeout(rzT);rzT=setTimeout(()=>{try{drawMap(lastList,readQ())}catch(e){}},150)}).observe($('map'));
 document.querySelector('.mapsec .mapctl').addEventListener('click',e=>{const b=e.target.closest('[data-v]');if(!b)return;const v=b.dataset.v;if(v=='eu'){const h=808*mvh();setMV([0,315-h/2,808],true)}else if(v=='alps')setMV([165,203,250],true);else zoomAt(v=='in'?.6:1/.6)});
 {const svg=$('map');const pts=new Map();let start=null,moved=false,rdT;
@@ -965,7 +966,7 @@ function fxUpdate(apply){const f=LIVE&&LIVE.fx;if(!f){$('fxNote').textContent='�
 $('fxBtn').addEventListener('click',()=>{fxTouched=false;fxUpdate(true)});
 $('fxr').addEventListener('input',()=>{fxTouched=true});
 function liveStatus(){const el=$('liveNote');if(!LIVE){el.textContent='לא נטענו מחירים חיים; מוצגות הערכות';return}
- const t=new Date(LIVE.checked);el.textContent=`מחירים חיים: ${Object.keys(LIVE.fl).length} יעדי טיסה ו-${Object.keys(LIVE.stay.r).length} אתרים, נבדקו ב-${t.getDate()}.${t.getMonth()+1} בשעה ${P2(t.getHours())}:${P2(t.getMinutes())}`}
+ const t=new Date(LIVE.checked),days=Math.floor((Date.now()-t)/864e5);el.classList.toggle('old',days>=5);el.textContent=`מחירים חיים: ${Object.keys(LIVE.fl).length} יעדי טיסה ו-${Object.keys(LIVE.stay.r).length} אתרים, נבדקו ${days<1?'היום':days==1?'אתמול':`לפני ${days} ימים`} (${t.getDate()}.${t.getMonth()+1} ${P2(t.getHours())}:${P2(t.getMinutes())}).${days>=5?' המחירים כבר לא טריים: הסריקה הבאה תרוץ כשהמחשב עם Claude יידלק. עד אז, לחצו על הקישורים בכל יעד כדי לראות את המחיר העדכני.':''}`}
 render();
 const tm=setTimeout(()=>liveStatus(),10000);
 fetch('live.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(tm);if(j){LIVE=j}liveStatus();fxUpdate(!fxTouched&&!savedFx);render()}).catch(()=>{clearTimeout(tm);liveStatus()});
