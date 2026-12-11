@@ -356,6 +356,8 @@ function flight(gw,dep,ret,bag){const g=GW[gw],lf=liveFl(gw,dep);let p,live=fals
  const lc=live?flInfo(gw).some(f=>f.nobin&&LC.test(f.air)&&f.p<=p*1.35):false;
  const bg=bag?(lc?360:250):0;return{p:p+bg,base:p,bg,live,alt,lc}}
 function wdStats(code){const L=LIVE&&LIVE.fl&&LIVE.fl[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const s0=D(L.s),b=[[],[],[],[],[],[],[]];L.arr.forEach((p,i)=>{if(p>0)b[add(s0,i).getDay()].push(p)});return b.map(a=>a.length?a.slice().sort((x,y)=>x-y)[a.length>>1]:0)}
+function prevFl(code,dep){const P=LIVE&&LIVE.prev&&LIVE.prev.fl&&LIVE.prev.fl[code];if(!P)return null;if(!P.arr)P.arr=P.p.split(',').map(Number);const i=Math.round((dep-D(P.s))/864e5);return P.arr[i]>0?P.arr[i]:null}
+function histTrend(code){const H=LIVE&&LIVE.hist&&LIVE.hist[code];if(!H||H.length<3)return null;const last=H[H.length-1][1],avg=H.slice(0,-1).reduce((a,b)=>a+b[1],0)/(H.length-1);return{last,avg,n:H.length,since:H[0][0]}}
 const STAY=id=>LIVE&&LIVE.stay&&LIVE.stay.r&&LIVE.stay.r[id];
 function refAM(r){const f=LIVE&&LIVE.stay&&LIVE.stay.ref;if(!f)return .85;const a=D(f[0]),b=D(f[1]),n=Math.max(1,Math.round((b-a)/864e5));let t=0;for(let i=0;i<n;i++)t+=aM(add(a,i),r);return t/n}
 function aptSrc(ls,tier,r){if(!ls)return null;const cap=r.apt*(tier?1.2:.8)*.75*1.6*7*.85;const opts=[];
@@ -522,6 +524,13 @@ function tipsFor(list,q,pts){
   else if(best==cd)add_('info',`יום ${DAYN[cd]} הוא היום הזול ל${gn}`,`בחרת את היום הכי משתלם בקו הזה.`);
   else if(best>=0)add_('info',`בקו ל${gn} כמעט אין הבדל בין ימי השבוע`,`היום הזול בממוצע הוא ${DAYN[best]}, אבל ההפרש קטן מ-₪20 לאדם.`)}
  if(g.f.alt)add_('warn',`אין טיסה ישירה ל${gn} ב-${fd(q.dep)}`,`הטיסה הישירה הקרובה יוצאת ב-${fd(g.f.alt)}. כדאי להזיז את התאריכים אליה.`);
+ // price history (from earlier scans)
+ if(g.f.live&&!g.f.alt){const was=prevFl(g.code,q.dep),now=g.f.base;
+  if(was&&Math.abs(now-was)>=30){const t=new Date(LIVE.prev.checked);const up=now>was;
+   add_(up?'warn':'save',up?`מחיר הטיסה ל${gn} ב-${fd(q.dep)} עלה מאז הסריקה הקודמת`:`מחיר הטיסה ל${gn} ב-${fd(q.dep)} ירד מאז הסריקה הקודמת`,`${nis(was)} ב-${t.getDate()}.${t.getMonth()+1}, היום ${nis(now)} לאדם הלוך-חזור. ${up?'אם התאריכים מתאימים, כדאי לסגור את הטיסה בקרוב.':'זה זמן טוב לסגור את הטיסה.'}`)}}
+ const ht=histTrend(g.code);
+ if(ht&&Math.abs(ht.last-ht.avg)>ht.avg*.07){const lo=ht.last<ht.avg;const t=new Date(ht.since);
+  add_(lo?'save':'info',lo?`הטיסות ל${gn} זולות עכשיו מהרגיל`:`הטיסות ל${gn} יקרות עכשיו מהרגיל`,`המחיר הממוצע לעונה בסריקה האחרונה ${nis(ht.last)}, לעומת ${nis(ht.avg)} בממוצע ב-${ht.n-1} סריקות קודמות מאז ${t.getDate()}.${t.getMonth()+1}.${lo?'':' אם אין לחץ, אפשר לחכות לסריקה הבאה.'}`)}
  // 3. alternatives
  const alt=list.slice(1).filter(x=>!x.over&&x.main.pp<top.main.pp*.85&&x.s.v>=top.s.v-5)[0];
  if(alt)add_('save',`${alt.r.n} במקום ${top.r.n}`,`שלג דומה (${alt.s.v}), טיסה ל${GW[alt.main.gw.code].n}. החיסכון הוא על כל החופשה באותם תאריכים.`,top.main.pp-alt.main.pp);
