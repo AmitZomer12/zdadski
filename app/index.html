@@ -93,6 +93,7 @@ a{color:var(--blue2)}
 .how li::before{content:counter(h);flex:none;width:20px;height:20px;border-radius:50%;background:#ffd23f;color:#0d1b2a;font:700 12px/20px Rubik,sans-serif;text-align:center}
 .how b{color:#fff}
 .livenote{font-size:14px;color:#fff;background:rgba(255,255,255,.12);display:inline-block;padding:4px 12px;border-radius:999px}
+[hidden]{display:none!important}
 .scanbox{grid-column:1/-1;display:flex;flex-wrap:wrap;gap:10px 14px;align-items:center}
 .scanbtn{font:700 15px Heebo,sans-serif;height:42px;padding:0 22px;border-radius:10px;border:0;background:#ffd23f;color:#0d1b2a;cursor:pointer}
 .scanbtn:disabled{opacity:.55;cursor:default}
@@ -112,7 +113,7 @@ a{color:var(--blue2)}
     <p class="tag">מוצא חופשות סקי ומשווה מחירים ודילים של חברות סקי ישראליות</p>
     <p>האפליקציה עוזרת לסגור חופשת סקי לבד, או להשוות את המחיר של חבילה מחברת סקי למה שהיה עולה לסגור אותה לבד. טיסות ולינה לפי מחירים חיים שנסרקו; סקי פס, ציוד והעברות לפי הערכה.</p>
     <p class="livenote" id="liveNote">טוען מחירים חיים…</p>
-    <ol class="how"><li><span><b>מלאו</b> תאריכים, כמה נוסעים ומה חשוב לכם (דירה או מלון).</span></li><li><span><b>עברו</b> על היעדים המדורגים. בכל יעד לחצו על סוג הלינה כדי לראות פירוט, טיסות וקישורים להזמנה.</span></li><li><span><b>לחצו</b> "חפש מחירים חיים" כדי לקבל מחיר מדויק לתאריכים שלכם.</span></li><li><span><b>קיבלתם</b> הצעה מחברת נופש? העלו אותה למטה ותראו אם משתלם לסגור לבד.</span></li></ol>
+    <ol class="how"><li><span><b>מלאו</b> תאריכים, כמה נוסעים ומה חשוב לכם (דירה או מלון).</span></li><li><span><b>עברו</b> על היעדים המדורגים. בכל יעד לחצו על סוג הלינה כדי לראות פירוט, טיסות וקישורים להזמנה.</span></li><li><span><b>הזמינו</b> דרך הקישורים בפירוט של כל יעד: שם רואים את המחיר העדכני לתאריכים שלכם.</span></li><li><span><b>קיבלתם</b> הצעה מחברת נופש? העלו אותה למטה ותראו אם משתלם לסגור לבד.</span></li></ol>
     <form class="form" id="f" autocomplete="off">
       <label>יציאה<input type="date" id="dep" value="2027-01-17"></label>
       <label>חזרה<input type="date" id="ret" value="2027-01-24"></label>
@@ -129,7 +130,7 @@ a{color:var(--blue2)}
       <label class="chk"><input type="checkbox" id="bag" checked><span>מזוודה 20 ק"ג לכל נוסע</span></label>
       <label class="chk" title="נכנס לחישוב רק אם זה חוסך ₪300 לאדם או יותר, או כשאין טיסה ישירה ביום הזה"><input type="checkbox" id="conn"><span>גם טיסות עם עצירה, כשזה זול יותר</span></label>
       <div style="grid-column:1/-1"><div style="font-size:14px;color:#e4effa;margin-bottom:4px">מדינות</div><div class="chips" id="cc"></div><div class="morec" id="ccMore"></div></div>
-      <div class="scanbox"><button type="button" id="scanBtn" class="scanbtn">חפש מחירים חיים לתאריכים האלה</button><span id="scanSt" class="scanst">בודק אם אפשר לסרוק מכאן…</span></div>
+      <div class="scanbox" hidden><button type="button" id="scanBtn" class="scanbtn" hidden>חפש מחירים חיים לתאריכים האלה</button><span id="scanSt" class="scanst"></span></div>
     </form>
   </div>
   <svg class="ridge" viewBox="0 0 1200 70" preserveAspectRatio="none" aria-hidden="true">
@@ -966,7 +967,7 @@ function fxUpdate(apply){const f=LIVE&&LIVE.fx;if(!f){$('fxNote').textContent='�
 $('fxBtn').addEventListener('click',()=>{fxTouched=false;fxUpdate(true)});
 $('fxr').addEventListener('input',()=>{fxTouched=true});
 function liveStatus(){const el=$('liveNote');if(!LIVE){el.textContent='לא נטענו מחירים חיים; מוצגות הערכות';return}
- const t=new Date(LIVE.checked),days=Math.floor((Date.now()-t)/864e5);el.classList.toggle('old',days>=5);el.textContent=`מחירים חיים: ${Object.keys(LIVE.fl).length} יעדי טיסה ו-${Object.keys(LIVE.stay.r).length} אתרים, נבדקו ${days<1?'היום':days==1?'אתמול':`לפני ${days} ימים`} (${t.getDate()}.${t.getMonth()+1} ${P2(t.getHours())}:${P2(t.getMinutes())}).${days>=5?' המחירים כבר לא טריים: הסריקה הבאה תרוץ כשהמחשב עם Claude יידלק. עד אז, לחצו על הקישורים בכל יעד כדי לראות את המחיר העדכני.':''}`}
+ const t=new Date(LIVE.checked),days=Math.floor((Date.now()-t)/864e5);el.classList.toggle('old',days>=5);el.textContent=`מחירים חיים: ${Object.keys(LIVE.fl).length} יעדי טיסה ו-${Object.keys(LIVE.stay.r).length} אתרים, נבדקו ${days<1?'היום':days==1?'אתמול':`לפני ${days} ימים`} (${t.getDate()}.${t.getMonth()+1} ${P2(t.getHours())}:${P2(t.getMinutes())}).${days>=5?' המחירים כבר לא טריים: לחצו על הקישורים בכל יעד כדי לראות את המחיר העדכני לתאריכים שלכם.':''}`}
 render();
 const tm=setTimeout(()=>liveStatus(),10000);
 fetch('live.json',{cache:'no-store'}).then(r=>r.ok?r.json():null).then(j=>{clearTimeout(tm);if(j){LIVE=j}liveStatus();fxUpdate(!fxTouched&&!savedFx);render()}).catch(()=>{clearTimeout(tm);liveStatus()});
