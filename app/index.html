@@ -29,7 +29,7 @@ a{color:var(--blue2)}
 @media(max-width:640px){.mk thead{display:none}.mk tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.cmp.mk td{border:0;padding:1px 0;text-align:start}.mk td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}.mk td:empty{display:none}}
 .small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-</style>
+.ti .src,.brk .src{display:block;margin-top:4px;font-size:.92em}.src ul{margin:2px 0 0;padding-inline-start:16px}.src li{margin:1px 0}.ti .src a,.brk .src a{font-weight:600;color:#0a4f96;text-decoration:underline}</style>
 </head>
 <body>
 
@@ -489,7 +489,7 @@ function card(x,i,q){
  <div class="tix">${tix}</div>
  <div class="lg"><span class="lgt">הפס הצבעוני מראה ממה מורכב המחיר:</span>${SEG.map(([n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('')}</div>
  <details data-id="${r.id}"${openCards.has(r.id)?' open':''}><summary>פירוט "${TIERS[sel]}", טיסות, מקומות לינה וקישורים להזמנה <span class="small">(לחצו על סוג לינה אחר למעלה כדי להחליף)</span></summary>
- <div class="scroll"><table class="brk"><thead><tr><th>רכיב</th><th>מה כלול</th><th class="n">לכל הקבוצה (${P} ${P>1?'אנשים':'אדם'})</th></tr></thead><tbody>${rows}<tr><td><b>סה"כ</b></td><td>${nis(c.pp)} לאדם · חבילה מוכנה דומה (${c.agSrc}): ${nis(c.ag)} לכל הקבוצה</td><td class="n"><b>${nis(c.tot)}</b></td></tr></tbody></table></div>
+ <div class="scroll"><table class="brk"><thead><tr><th>רכיב</th><th>מה כלול</th><th class="n">לכל הקבוצה (${P} ${P>1?'אנשים':'אדם'})</th></tr></thead><tbody>${rows}<tr><td><b>סה"כ</b></td><td>${nis(c.pp)} לאדם · חבילה מוכנה דומה (${c.agSrc}): ${nis(c.ag)} לכל הקבוצה${pkgSrc(r)}</td><td class="n"><b>${nis(c.tot)}</b></td></tr></tbody></table></div>
  ${flTable(g.code,q,f.xf)}${stayList(xx,q)}
  <div class="links" style="margin-top:10px">${links(r,q,g.code,sel)}</div></details>
  </article>`;
@@ -540,8 +540,8 @@ function tipsFor(list,q,pts){
  if(cheapF&&cheapF.r.id!=top.r.id&&(!alt||cheapF.r.id!=alt.r.id))add_('info',`הטיסה הישירה הזולה לתאריכים האלה: ${GW[cheapF.main.gw.code].n}`,`${nis(cheapF.main.gw.f.base)} לאדם, טיסה ישירה הלוך-חזור בלי מזוודה (טיסה בלבד), בדרך ל${cheapF.r.n}.`);
  // 4. vs ready-made packages
  const ag=top.main.pp-top.main.agpp;
- if(ag>0)add_('warn',`כאן חבילה מוכנה כנראה משתלמת יותר`,`ב${top.r.n}, בסגנון "${TIERS[q.pr]}", חברות הסקי מוכרות בערך ב-${nis(top.main.agpp)} לאדם, בזכות טיסות שכר ומחירי מלון קבוצתיים. סגירה עצמאית בדירה זולה: ${nis(top.t[0].pp)} לאדם.`);
- else add_('save',`סגירה עצמאית זולה מחבילה מוכנה`,`${top.r.n} בסגנון "${TIERS[q.pr]}" לעומת חבילה דומה של חברת סקי.`,-ag);
+ if(ag>0)add_('warn',`כאן חבילה מוכנה כנראה משתלמת יותר`,`ב${top.r.n}, בסגנון "${TIERS[q.pr]}", חברות הסקי מוכרות בערך ב-${nis(top.main.agpp)} לאדם, בזכות טיסות שכר ומחירי מלון קבוצתיים. סגירה עצמאית בדירה זולה: ${nis(top.t[0].pp)} לאדם.`+pkgSrc(top.r));
+ else add_('save',`סגירה עצמאית זולה מחבילה מוכנה`,`${top.r.n} בסגנון "${TIERS[q.pr]}" לעומת חבילה דומה של חברת סקי (${top.main.agSrc}).`+pkgSrc(top.r),-ag);
  // 5. warnings by season
  const s1=sd(q.dep),s2=sd(ret);
  if(top.s.v<55){const hi=list.filter(x=>x.s.v>=70).slice(0,3).map(x=>x.r.n).join(', ');add_('warn',`סיכון שלג ב${top.r.n} בתאריכים האלה`,hi?`אתרים גבוהים או עם קרחון בטוחים יותר: ${hi}.`:'')}
@@ -562,6 +562,16 @@ function tipsFor(list,q,pts){
 function tipsHtml(T){const G=[['save','איך לחסוך'],['warn','לשים לב'],['info','כדאי לדעת']];
  return G.map(([k,h])=>{const it=T.filter(t=>t.grp==k).sort((a,b)=>b.amt-a.amt);if(!it.length)return '';
   return `<div class="tg ${k}"><h3>${h}</h3>${it.map(t=>`<div class="ti"><div><b>${t.title}</b>${t.body?`<span>${t.body}</span>`:''}</div>${t.amt>0?`<em>${nis(t.amt)}<small>${t.what||'חיסכון לאדם, כל החופשה'}</small></em>`:''}</div>`).join('')}</div>`}).join('')}
+const CO_URL={'סקי דיל':'https://www.skideal.co.il/','אופיר טורס':'https://www.ophirtours.co.il/ski/skideals.html','מונה טורס':'https://www.monatours.co.il/ski/ski.html','אשת טורס':'https://www.google.com/search?q=%D7%90%D7%A9%D7%AA+%D7%98%D7%95%D7%A8%D7%A1+%D7%A1%D7%A7%D7%99'};
+function pkgSrc(r){const L=[],seen=new Set(),a=(co,url,note)=>{const k=co+note;if(seen.has(k)||L.length>=3)return;seen.add(k);L.push(`<li><a href="${url}" target="_blank" rel="noopener">${esc(co)}</a>${note?`: ${note}`:''}</li>`)};
+ const lnk=m=>CO_URL[m.co]||m.src||'#';const sym=c=>c=='USD'?'$':'€';
+ const note=m=>[m.r!=r.id?R.find(x=>x.id==m.r).n:'',m.h?`<bdi>${esc(m.h)}</bdi>`:'',m.nodate?'תאריכים לפי בחירה':m.dep?`${fd(D(m.dep))} עד ${fd(D(m.ret))}`:'',m.price?`${m.price.toLocaleString('he-IL')}${sym(m.cur)} לאדם`:''].filter(Boolean).join(', ');
+ if(SD[r.id])a('סקי דיל',CO_URL['סקי דיל'],`החל מ-${SD[r.id].toLocaleString('he-IL')}€ לאדם לשבוע, מחיר מפורסם`);
+ MKT.filter(m=>m.r==r.id).forEach(m=>a(m.co,lnk(m),note(m)));
+ OFFERS.filter(o=>o.id!='draft'&&!/^m\d/.test(o.id)&&o.r==r.id&&o.price>0).forEach(o=>a(o.name||'הצעה שמורה','#offers',`הצעה ששמרת, ${o.price.toLocaleString('he-IL')}${sym(o.cur)}`));
+ MKT.filter(m=>m.r!=r.id&&R.find(x=>x.id==m.r).c==r.c).forEach(m=>a(m.co,lnk(m),note(m)));
+ if(!L.length)['סקי דיל','אופיר טורס','מונה טורס'].forEach(c=>a(c,CO_URL[c],''));
+ return `<span class="src">איפה לבדוק (המחיר באתר החברה הוא הקובע):<ul>${L.join('')}</ul></span>`}
 const RATE={ILS:1,EUR:null,USD:null};
 const EXAMPLE={id:'draft',name:'הצעה חדשה',r:'bansko',dep:'2027-01-17',ret:'2027-01-24',pax:2,price:0,cur:'EUR',basis:'pp',board:'hb',stars:3,pass:6,rent:6,fl:true,ns:true,bag:true,tr:true,hotel:''};
 let OFFERS=[EXAMPLE],OFSEL='draft',OFSCAN={},ofUnsub=null,ofKey='';
