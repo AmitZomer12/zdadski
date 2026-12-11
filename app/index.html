@@ -914,7 +914,7 @@ function scanStatus(){const b=$('scanBtn'),el=$('scanSt');
  if(!DBX||!MCPX){b.disabled=true;el.textContent='סריקה לפי חיפוש עובדת כשהאפליקציה פתוחה ב-Claude במחשב שלך. בינתיים מוצגים מחירי הסריקה הקבועה.';return}
  const st=SCAN&&SCAN.status;b.disabled=st=='queued'||st=='running';
  if(!st)el.textContent='התאריכים האלה עוד לא נסרקו במדויק.';
- else if(st=='queued'){const age=(Date.now()-new Date(SCAN.at))/6e4;el.textContent=age>4?'הסריקה עוד לא התחילה. כנראה המחשב כבוי, Claude סגור בו, או שהסריקה מחכה לאישור שלך באפליקציית Claude (Scheduled). המחירים כאן הם מהסריקה הקבועה, ובכל יעד יש קישורים למחיר העדכני.':'נשלח לסריקה, מתחיל תוך דקה…';b.disabled=age<=4}
+ else if(st=='queued'){const age=(Date.now()-new Date(SCAN.at))/6e4;el.textContent=age>8?'הסריקה עוד לא התחילה. כנראה המחשב כבוי, Claude סגור בו, או ש-Claude מחכה לאישור שלך בשיחה. המחירים כאן מהסריקה האחרונה, ובכל יעד יש קישורים למחיר העדכני.':'נשלח ל-Claude לסריקה…';b.disabled=age<=8}
  else if(st=='running')el.textContent='סורק טיסות ולינה לתאריכים שלך (2–6 דקות)…';
  else if(st=='done'){const t=new Date(SCAN.at);el.textContent=`נסרק במדויק ב-${t.getDate()}.${t.getMonth()+1} ${P2(t.getHours())}:${P2(t.getMinutes())}. אפשר לסרוק שוב.`}
  else el.textContent='הסריקה נכשלה: '+String(SCAN.msg||'המחשב לא זמין');}
@@ -922,7 +922,7 @@ async function startScan(){const q=readQ(),k=keyOf(q),top=lastList.filter(x=>!x.
  const payload={key:k,conn:!!q.conn,dep:iso(q.dep),ret:iso(q.ret),ad:q.ad,kd:q.kd,gw:[...new Set(top.map(x=>x.main.gw.code))],resorts:top.map(x=>({id:x.r.id,ss:BKN[x.r.id]||x.r.en}))};
  $('scanBtn').disabled=true;$('scanSt').textContent='שולח…';
  try{await DBX.doc('scans/'+k).set({status:'queued',at:new Date().toISOString(),dep:payload.dep,ret:payload.ret,ad:q.ad,kd:q.kd})}catch(e){}
- try{const inp={trigger_id:TRIG,text:JSON.stringify(payload)};if(MCPX.callTool)await MCPX.callTool('Claude Code Remote','fire_trigger',inp);else await (await MCPX.server('Claude Code Remote')).fire_trigger(inp)}
+ try{let tid=TRIG;try{const c=await DBX.doc('config/scan').get();const d=c&&(c.exists?c.data():null);if(d&&d.trigger)tid=d.trigger}catch(err){}const inp={trigger_id:tid,text:JSON.stringify(payload)};if(MCPX.callTool)await MCPX.callTool('Claude Code Remote','fire_trigger',inp);else await (await MCPX.server('Claude Code Remote')).fire_trigger(inp);$('scanSt').textContent='נשלח ל-Claude בשיחה. הסריקה תתחיל כש-Claude יסיים מה שהוא עושה כרגע (2–6 דקות).'}
  catch(e){$('scanSt').textContent='הסריקה המדויקת זמינה רק לבעל האפליקציה. המחירים כאן מתעדכנים פעמיים בשבוע, ובכל שורה בפירוט יש קישור שפותח את המחיר החי לתאריכים שלך.';$('scanBtn').disabled=false}}
 $('scanBtn').addEventListener('click',startScan);
 setInterval(()=>{try{scanStatus();liveStatus()}catch(e){}},60000);
