@@ -29,7 +29,7 @@ a{color:var(--blue2)}
 @media(max-width:640px){.mk thead{display:none}.mk tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.cmp.mk td{border:0;padding:1px 0;text-align:start}.mk td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}.mk td:empty{display:none}}
 .small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.ti .src,.brk .src{display:block;margin-top:4px;font-size:.92em}.src ul{margin:2px 0 0;padding-inline-start:16px}.src li{margin:1px 0}.ti .src a,.brk .src a{font-weight:600;color:#0a4f96;text-decoration:underline}</style>
+.ti .src,.brk .src{display:block;margin-top:4px;font-size:.92em}.src ul{margin:2px 0 0;padding-inline-start:16px}.src li{margin:1px 0}.ti .src a,.brk .src a{font-weight:600;color:#0a4f96;text-decoration:underline}.bk{display:inline-block;margin:3px 0 0 8px;font-weight:600;color:#0a4f96;text-decoration:underline;white-space:nowrap}</style>
 </head>
 <body>
 
@@ -382,7 +382,7 @@ const dowD=d=>[.95,.92,.92,.95,1.1,1.1,1][d.getDay()];
 const dowR=d=>[1.08,.95,.95,.95,1,1,1.08][d.getDay()];
 function snowDay(r,d){const s=sd(d);if(s<r.op||s>r.cl)return 0;const b=s<1201?30:s<1216?45:s<1301?62:s<1401?85:s<1501?95:s<1516?88:s<1601?74:s<1616?55:38;const alt=(r.lo+r.hi)/2;let v=b+(alt-1900)/70*(.6+(100-b)/40)+(r.gl&&(s<1216||s>1600)?10:0);return Math.max(5,Math.min(99,Math.round(v)))}
 function snow(r,dep,days){let t=0,closed=0;for(let i=1;i<=days;i++){const v=snowDay(r,add(dep,i));if(!v)closed++;t+=v}return{v:Math.round(t/days),closed}}
-let LIVE=null,SCAN=null,lastList=[],CAL={};
+let LIVE=null,SCAN=null,lastList=[],CAL={},CALALL=null;
 const LC=/Wizz|Bluebird|Ryanair|easyJet/i;
 function liveFl(code,dep){const L=LIVE&&LIVE.fl&&LIVE.fl[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const s0=D(L.s),i=Math.round((dep-s0)/864e5);if(i<-3||i>L.arr.length+2)return null;if(L.arr[i]>0)return{p:L.arr[i],d:dep,exact:true};for(let k=1;k<=4;k++)for(const j of[i-k,i+k])if(L.arr[j]>0)return{p:L.arr[j],d:add(s0,j),exact:false};return null}
 function flInfo(code){const L=LIVE&&LIVE.fl&&LIVE.fl[code];return L?L.f.map(x=>{const a=x.split('|');return{p:+a[0],air:a[1],dep:a[2],arr:a[3],dur:a[4],nobin:a[5]=='1'}}):[]}
@@ -400,7 +400,7 @@ function aptSrc(ls,tier,r){if(!ls)return null;const cap=r.apt*(tier?1.2:.8)*.75*
  if(!opts.length)return null;opts.sort((x,y)=>x.w-y.w);
  const all=opts.flatMap(o=>o.a.c.map(c=>[...c.slice(0,5),o.k])).sort((x,y)=>x[1]-y[1]).slice(0,5);
  return{b:opts[0].w,src:opts[0].k,pick:{t:opts.reduce((n,o)=>n+(o.a.t||0),0),c:all,src:opts[0].k}}}
-function cost(r,q,dep,tier,sxo){
+function cost(r,q,dep,tier,sxo,noAg){
  const n=q.n,ret=add(dep,n),A=q.ad,K=q.kd,P=A+K,X=q.fx,days=Math.min(q.days,n);
  const S0=sxo!==undefined?sxo:SCAN;const sx=S0&&S0.status=='done'&&S0.dep===iso(dep)&&S0.ret===iso(ret)&&S0.ad==A&&S0.kd==K?S0:null;
  let best=null;
@@ -427,11 +427,29 @@ function cost(r,q,dep,tier,sxo){
  const parts=[fl,tr,st,fo,ps,rn],tot=parts.reduce((a,b)=>a+b,0);
  let am=0;for(let i=0;i<n;i++)am+=aM(add(dep,i),r);am/=n;
  const sea=(.45+.35*am+.2*(fM(dep)+fM(ret))/2);
- let agA,agSrc;if(SD[r.id]){agA=SD[r.id]*X*(.4+.6*n/7)*Math.max(1,sea/.86);agSrc='לפי מחיר סקי דיל'}else{agA=AGW[r.c]*(.4+.6*n/7)*sea;agSrc='הערכה'}
- let ag=agA*(A+.8*K);if(CAL[r.c]&&!SD[r.id]){ag=(tot/P+CAL[r.c].m*n/7)*(A+.8*K);agSrc=`לפי ${CAL[r.c].n} הצעות אמיתיות של חברות ב${CN[r.c]}`}
+ if(noAg)return{parts,tot};
+ // package for the SAME contents: company markup M over booking the same things yourself
+ let M,agSrc;const cal=CAL[r.c];
+ if(cal&&cal.n>=2){M=cal.m*n/7*(A+.8*K);agSrc=`לפי ${cal.n} הצעות אמיתיות של חברות ב${CN[r.c]}`}
+ else if(SD[r.id]){const agA=SD[r.id]*1.1*X*(.4+.6*n/7)*Math.max(1,sea/.86);const rf=cost(r,q,dep,1,sxo,true).parts;
+  M=agA*(A+.8*K)-(rf[0]+rf[1]+rf[2]+rf[4]+(r.c=='BG'?rf[5]:0));agSrc='לפי מחיר "החל מ" של סקי דיל'}
+ else if(CALALL){M=CALALL.m*n/7*(A+.8*K);agSrc=`לפי התוספת הטיפוסית ב-${CALALL.n} הצעות אמיתיות של חברות`}
+ else{const agA=AGW[r.c]*(.4+.6*n/7)*sea;const rf=cost(r,q,dep,1,sxo,true).parts;M=agA*(A+.8*K)-(rf[0]+rf[1]+rf[2]+rf[4]);agSrc='הערכה'}
+ const ag=tot+M;
  return{agSrc,parts,tot,pp:tot/P,ag,agpp:ag/P,gw:best,fr,ret,stLive,stExact,pick,thin:pick&&pick.t<4}
 }
 
+const PASSURL={valthorens:'https://www.valthorens.com',lesmenuires:'https://www.lesmenuires.com',tignes:'https://www.tignes.net',valdisere:'https://www.valdisere.com',courchevel:'https://www.courchevel.com',meribel:'https://www.meribel.net',laplagne:'https://www.la-plagne.com',lesarcs:'https://www.lesarcs.com',les2alpes:'https://www.les2alpes.com',alpedhuez:'https://www.alpedhuez.com',serrechevalier:'https://www.serre-chevalier.com',flaine:'https://www.flaine.com',avoriaz:'https://www.avoriaz.com',chamonix:'https://www.chamonix.com',megeve:'https://www.megeve.com',laclusaz:'https://www.laclusaz.com',ischgl:'https://www.ischgl.com/en',mayrhofen:'https://www.mayrhofen.at',stanton:'https://www.skiarlberg.at',lech:'https://www.skiarlberg.at',saalbach:'https://www.saalbach.com',zell:'https://www.zellamsee-kaprun.com',kitzbuehel:'https://www.kitzski.at',solden:'https://www.soelden.com',obergurgl:'https://www.obergurgl.com',badgastein:'https://www.skigastein.com',schladming:'https://www.planai.at',garmisch:'https://zugspitze.de',valgardena:'https://www.valgardena.it',altabadia:'https://www.altabadia.org',kronplatz:'https://www.kronplatz.com',madonna:'https://www.funiviecampiglio.it/en',tonale:'https://www.pontedilegnotonale.com',livigno:'https://www.livigno.eu',bormio:'https://www.bormioski.eu',cervinia:'https://www.cervinia.it',courmayeur:'https://www.courmayeur-montblanc.com',milkyway:'https://www.vialattea.it',zermatt:'https://www.matterhornparadise.ch',saasfee:'https://www.saas-fee.ch',verbier:'https://www.verbier4vallees.ch',stmoritz:'https://www.mountains.ch',davos:'https://www.davosklosters.ch',grindelwald:'https://www.jungfrau.ch',laax:'https://www.laax.com',engelberg:'https://www.titlis.ch',andorra:'https://www.grandvalira.com',palarinsal:'https://www.pal-arinsal.com',baqueira:'https://www.baqueira.es',bansko:'https://www.banskoski.com',borovets:'https://www.borovets-bg.com',pamporovo:'https://www.pamporovo.me',gudauri:'https://gudauri.info',poiana:'https://www.poiana-brasov.ro',sinaia:'https://www.sinaia.ro',zakopane:'https://www.kasprowy.pl',jasna:'https://www.jasna.sk',kopaonik:'https://www.skijalistasrbije.rs'};
+const GWEN={SOF:'Sofia',TBS:'Tbilisi',GVA:'Geneva',MXP:'Milan Malpensa',MUC:'Munich',SZG:'Salzburg',VRN:'Verona',VCE:'Venice',BCN:'Barcelona',ZRH:'Zurich',OTP:'Bucharest',KRK:'Krakow',BEG:'Belgrade'};
+const RENT_SKISET=['FR','IT','AT','CH','AD','ES'];
+function bookL(j,r,q,c,tier){const e=encodeURIComponent,d1=iso(q.dep),d2=iso(add(q.dep,q.n)),g=c.gw.code,A=(u,t)=>`<a class="bk" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
+ if(j==0)return A(`https://www.google.com/travel/flights?q=${e(`Nonstop flights to ${g} from TLV on ${d1} through ${d2}`)}&curr=ILS&hl=iw`,'להזמנת הטיסה');
+ if(j==1)return A(`https://www.google.com/search?q=${e(`${GWEN[g]||g} airport to ${r.en} shared transfer`)}`,'השוואת העברות');
+ if(j==2){const bk=`https://www.booking.com/searchresults.he.html?ss=${e(BKN[r.id]||r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}&no_rooms=1&selected_currency=ILS&order=price&nflt=${tier<2?'ht_id%3D201':'mealplan%3D9'}`;
+  return A(bk,'Booking')+(tier<2?' '+A(`https://he.airbnb.com/s/${e(r.en)}/homes?checkin=${d1}&checkout=${d2}&adults=${q.ad}&children=${q.kd}&currency=ILS`,'Airbnb'):'')}
+ if(j==4)return PASSURL[r.id]?A(PASSURL[r.id],'לרכישת סקי פס באתר הרשמי'):A(`https://www.google.com/search?q=${e(r.en+' ski pass buy online')}`,'לרכישת סקי פס');
+ if(j==5&&q.gear!='own')return RENT_SKISET.includes(r.c)?A('https://www.skiset.com','להזמנת ציוד (Skiset)')+' '+A('https://www.intersportrent.com','Intersport'):A(`https://www.google.com/search?q=${e(r.en+' ski rental book online')}`,'להזמנת ציוד');
+ return ''}
 /* ---------- STATE ---------- */
 const $=id=>document.getElementById(id);
 const nis=v=>'₪'+Math.round(v).toLocaleString('he-IL');
@@ -513,7 +531,7 @@ function card(x,i,q){
    [0,sel<2?`ארוחות בוקר וערב מקניות בסופר ובישול, ומדי פעם ערב בחוץ. הערכה: ₪${FOOD[r.c]} לאדם ליום לפי רמת המחירים ב${CN[r.c]} (ילד: 70%)`:'כלול בחצי פנסיון'],
    [0,`${q.days} ימים · ${r.pass}€ ל-6 ימים (${r.pk||'הערכה'})`],
    [0,q.gear=='own'?`ציוד משלכם: דמי ציוד ספורט בטיסה, כ-${f.lc?'50':'20'}€ לכל כיוון לאדם (הערכה; לבדוק בחברת התעופה)`:`${q.days} ימים · ${q.sp=='sb'?'סנובורד ומגפיים':q.sp=='mix'?'סקי או סנובורד':'סקי, מגפיים ומקלות'}, כ-${Math.round(r.rent*(q.sp=='sb'?1.1:q.sp=='mix'?1.05:1))}€ ליום${sel==0?' בהזמנה מוקדמת אונליין':''}`]];
- const rows=SEG.map(([n,col],j)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-inline-end:6px"></i>${n} ${j<4&&j!=1&&j!=3?LB(det[j][0]):''}</td><td>${det[j][1]}</td><td class="n">${nis(c.parts[j])}</td></tr>`).join('');
+ const rows=SEG.map(([n,col],j)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-inline-end:6px"></i>${n} ${j<4&&j!=1&&j!=3?LB(det[j][0]):''}</td><td>${det[j][1]}${bookL(j,r,q,c,sel)?`<br>${bookL(j,r,q,c,sel)}`:''}</td><td class="n">${nis(c.parts[j])}</td></tr>`).join('');
  const xx={...x,main:c};
  return `<article class="card${x.over?' over':''}">
  <div class="ch"><h3><span class="rank">${i+1}</span>${r.n} <span class="small">${CN[r.c]}</span></h3>${snowHtml(x.s)}</div>
@@ -575,6 +593,8 @@ function tipsFor(list,q,pts){
  const ag=top.main.pp-top.main.agpp;
  if(ag>0)add_('warn',`כאן חבילה מוכנה כנראה משתלמת יותר`,`ב${top.r.n}, בסגנון "${TIERS[q.pr]}", חברות הסקי מוכרות בערך ב-${nis(top.main.agpp)} לאדם, בזכות טיסות שכר ומחירי מלון קבוצתיים. סגירה עצמאית בדירה זולה: ${nis(top.t[0].pp)} לאדם.`+pkgSrc(top.r));
  else add_('save',`סגירה עצמאית זולה מחבילה מוכנה`,`${top.r.n} בסגנון "${TIERS[q.pr]}" לעומת חבילה דומה של חברת סקי (${top.main.agSrc}).`+pkgSrc(top.r),-ag);
+ {const sdpp=SD[top.r.id]?SD[top.r.id]*q.fx*(.4+.6*q.n/7):0,mine=top.main.pp-(top.main.parts[3]+top.main.parts[5])/(q.ad+q.kd);
+  if(sdpp&&sdpp<mine)add_('info',`סקי דיל מפרסמת ל${top.r.n} מחיר "החל מ" נמוך יותר`,`החל מ-${nis(sdpp)} לאדם (טיסות, העברות, מלון וסקי פס), לעומת ${nis(mine)} לאדם לאותם דברים בסגירה עצמאית בתאריכים שלך. מחיר "החל מ" הוא לרוב לתאריך הזול בעונה ולחדר משותף, אבל חברות קונות מושבים בטיסות שכר ומלונות במחיר סיטונאי, ולכן לפעמים הן באמת זולות יותר. כדאי לבדוק מחיר לתאריכים שלך.`+pkgSrc(top.r))}
  // snowboard
  if(q.sp!='ski'){if(!SBN[top.r.id]){const sb=list.filter(x=>SBN[x.r.id]&&!x.over&&!x.s.closed)[0];if(sb)add_('info',`לסנובורד כדאי לשקול את ${sb.r.n}`,`${SBN[sb.r.id]}. ${nis(sb.main.pp)} לאדם לכל החופשה, לעומת ${nis(top.main.pp)} ב${top.r.n}.`)}
   if(q.gear=='own'&&g.f.lc)add_('info','להטיס סנובורד בטיסת לואו-קוסט עולה כסף',`בדרך כלל כ-50€ לכל כיוון לאדם. השכרה באתר עולה כ-${Math.round(top.r.rent*1.1)}€ ליום, אז בחופשה קצרה ההשכרה לפעמים זולה יותר.`);
@@ -648,6 +668,7 @@ function diyFor(o,sx){const X=+$('fxr').value||3.58;RATE.EUR=X;RATE.USD=X/1.087;
  return{r,n,pax,ps,pc,tS,tC,ag,same,tier}}
 function computeCal(){const g={};const all=[...MKT.map(m=>({...m,pax:2,basis:'pp'})),...OFFERS.filter(o=>o.id!='draft'&&o.price>0)];
  CAL={};for(const o of all){const r=R.find(x=>x.id==o.r);if(!r||!o.dep||!o.ret)continue;if(Math.round((D(o.ret)-D(o.dep))/864e5)<5)continue;let d;try{d=diyFor(o,null)}catch(e){continue}if(!d.tS||!d.ag)continue;(g[r.c]=g[r.c]||[]).push((d.ag-d.tS)/d.pax*7/d.n)}
+ const al=Object.values(g).flat().sort((x,y)=>x-y);CALALL=al.length>=3?{m:Math.max(-3000,Math.min(4000,al.length%2?al[al.length>>1]:(al[al.length/2-1]+al[al.length/2])/2)),n:al.length}:null;
  for(const [c,a] of Object.entries(g)){if(a.length<2)continue;a.sort((x,y)=>x-y);const med=a.length%2?a[a.length>>1]:(a[a.length/2-1]+a[a.length/2])/2;CAL[c]={m:Math.max(-3000,Math.min(4000,med)),n:a.length}}}
 function renderMkt(){const rows=MKT.map((m,i)=>{const d=diyFor(m,null);const per=d.ag/d.pax,self=d.tS/d.pax,diff=per-self;
  const inc=['טיסה',m.tr?'העברות':'',`${d.n} לילות, ${BOARDN[m.board]}`,m.pass?`סקי פס ${m.pass} ימים`:'',m.rent?`ציוד ${m.rent} ימים`:''].filter(Boolean).join(' · ');
@@ -777,7 +798,7 @@ async function startScan(){const q=readQ(),k=keyOf(q),top=lastList.filter(x=>!x.
  $('scanBtn').disabled=true;$('scanSt').textContent='שולח…';
  try{await DBX.doc('scans/'+k).set({status:'queued',at:new Date().toISOString(),dep:payload.dep,ret:payload.ret,ad:q.ad,kd:q.kd})}catch(e){}
  try{const inp={trigger_id:TRIG,text:JSON.stringify(payload)};if(MCPX.callTool)await MCPX.callTool('Claude Code Remote','fire_trigger',inp);else await (await MCPX.server('Claude Code Remote')).fire_trigger(inp)}
- catch(e){$('scanSt').textContent='לא הצלחתי להפעיל את הסריקה ('+String(e&&e.code||'שגיאה')+'). אפשר לבקש ממני בשיחה.';$('scanBtn').disabled=false}}
+ catch(e){$('scanSt').textContent='הסריקה המדויקת זמינה רק לבעל האפליקציה. המחירים כאן מתעדכנים פעמיים בשבוע, ובכל שורה בפירוט יש קישור שפותח את המחיר החי לתאריכים שלך.';$('scanBtn').disabled=false}}
 $('scanBtn').addEventListener('click',startScan);
 (async()=>{try{const c=window.claude;if(c&&c.use){const [d,m]=await Promise.all([c.use('db').catch(()=>null),c.use('mcp').catch(()=>null)]);DBX=d;MCPX=m}}catch(e){}capsReady=true;if(DBX)watchKey(readQ());scanStatus();ofLoad()})();
 setTimeout(()=>{if(!capsReady){capsReady=true;scanStatus();ofLoad()}},12000);
