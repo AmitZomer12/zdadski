@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>מוצא חופשות סקי</title>
+<title>ZDADSKI · מוצא חופשות סקי</title>
 <meta name="claude:search" content="A Hebrew ski-holiday planner for trips from Israel to European ski resorts. Pick dates, group size, level and a style priority, and it ranks resorts with four package tiers (budget apartment, ski-in apartment, 3-star hotel, 4-star half board) covering flights, transfers, lodging, ski pass and rental, compared with a typical agency package. Includes a date-flexibility price strip, snow reliability scores, smart tips and booking links.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@500;700&family=Heebo:wght@400;500;700&display=swap" rel="stylesheet">
@@ -29,7 +29,13 @@ a{color:var(--blue2)}
 @media(max-width:640px){.mk thead{display:none}.mk tr{display:grid;grid-template-columns:1fr 1fr;gap:2px 10px;padding:8px 0;border-bottom:1px solid var(--line)}.cmp.mk td{border:0;padding:1px 0;text-align:start}.mk td::before{content:attr(data-l);display:block;font-size:11px;color:var(--mute)}.mk td:empty{display:none}}
 .small{font-size:13px;color:var(--mute)}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
-.ti .src,.brk .src{display:block;margin-top:4px;font-size:.92em}.src ul{margin:2px 0 0;padding-inline-start:16px}.src li{margin:1px 0}.ti .src a,.brk .src a{font-weight:600;color:#0a4f96;text-decoration:underline}.bk{display:inline-block;margin:3px 0 0 8px;font-weight:600;color:#0a4f96;text-decoration:underline;white-space:nowrap}</style>
+.ti .src,.brk .src{display:block;margin-top:4px;font-size:.92em}.src ul{margin:2px 0 0;padding-inline-start:16px}.src li{margin:1px 0}.ti .src a,.brk .src a{font-weight:600;color:#0a4f96;text-decoration:underline}.bk{display:inline-block;margin:3px 0 0 8px;font-weight:600;color:#0a4f96;text-decoration:underline;white-space:nowrap}.brand{font-size:clamp(34px,6vw,52px);letter-spacing:.06em;font-weight:800;margin:0;line-height:1}
+.tag{font-size:1.1em;font-weight:600;margin:.3em 0 .6em;opacity:.95}
+.sortrow{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin:6px 0 10px}.sortrow span{font-weight:600}
+.sortrow button{border:1px solid #c9d6e6;background:#fff;border-radius:999px;padding:5px 12px;font:inherit;cursor:pointer}.sortrow button[aria-pressed=true]{background:#0a4f96;color:#fff;border-color:#0a4f96}
+.done{display:inline-flex;gap:4px;align-items:center;margin-inline-start:10px;font-size:.9em;white-space:nowrap;cursor:pointer}
+.prog{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:8px 0}.prog .pb{flex:0 0 120px;height:8px;background:#e6edf5;border-radius:4px;overflow:hidden}.prog .pb i{display:block;height:100%;background:#2e9e5b}
+</style>
 </head>
 <body>
 
@@ -69,8 +75,9 @@ a{color:var(--blue2)}
 </style>
 <header class="hero">
   <div class="wrap band" style="padding-bottom:0">
-    <h1>מוצא חופשות סקי מישראל</h1>
-    <p>האפליקציה עוזרת לסגור חופשת סקי לבד, או להשוות את המחיר של חבילה מחברת נופש למה שהיה עולה לסגור אותה לבד. טיסות ולינה לפי מחירים חיים שנסרקו; סקי פס, ציוד והעברות לפי הערכה.</p>
+    <h1 class="brand">ZDADSKI</h1>
+    <p class="tag">מוצא חופשות סקי ומשווה מחירים ודילים של חברות סקי ישראליות</p>
+    <p>האפליקציה עוזרת לסגור חופשת סקי לבד, או להשוות את המחיר של חבילה מחברת סקי למה שהיה עולה לסגור אותה לבד. טיסות ולינה לפי מחירים חיים שנסרקו; סקי פס, ציוד והעברות לפי הערכה.</p>
     <p class="livenote" id="liveNote">טוען מחירים חיים…</p>
     <ol class="how"><li><span><b>מלאו</b> תאריכים, כמה נוסעים ומה חשוב לכם (דירה או מלון).</span></li><li><span><b>עברו</b> על היעדים המדורגים. בכל יעד לחצו על סוג הלינה כדי לראות פירוט, טיסות וקישורים להזמנה.</span></li><li><span><b>לחצו</b> "חפש מחירים חיים" כדי לקבל מחיר מדויק לתאריכים שלכם.</span></li><li><span><b>קיבלתם</b> הצעה מחברת נופש? העלו אותה למטה ותראו אם משתלם לסגור לבד.</span></li></ol>
     <form class="form" id="f" autocomplete="off">
@@ -189,6 +196,7 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 <section class="wrap band" style="padding-top:0">
   <h2 id="resH">היעדים המתאימים</h2>
   <p class="small" id="resSub"></p>
+  <div class="sortrow" id="sortRow" role="group" aria-label="מיון"><span>מיון:</span><button type="button" data-s="best" aria-pressed="true">הכי מתאים</button><button type="button" data-s="price" aria-pressed="false">הכי זול</button><button type="button" data-s="snow" aria-pressed="false">הכי הרבה שלג</button><button type="button" data-s="near" aria-pressed="false">הכי קרוב לשדה</button></div>
   <div class="res" id="res"></div>
   <button class="more" id="moreBtn" type="button">הצג את כל היעדים</button>
 </section>
@@ -381,8 +389,8 @@ const pM=d=>{const s=sd(d);return (s>=1219&&s<=1303)||(s>=1406&&s<=1507)?1.08:s<
 const dowD=d=>[.95,.92,.92,.95,1.1,1.1,1][d.getDay()];
 const dowR=d=>[1.08,.95,.95,.95,1,1,1.08][d.getDay()];
 function snowDay(r,d){const s=sd(d);if(s<r.op||s>r.cl)return 0;const b=s<1201?30:s<1216?45:s<1301?62:s<1401?85:s<1501?95:s<1516?88:s<1601?74:s<1616?55:38;const alt=(r.lo+r.hi)/2;let v=b+(alt-1900)/70*(.6+(100-b)/40)+(r.gl&&(s<1216||s>1600)?10:0);return Math.max(5,Math.min(99,Math.round(v)))}
-function snow(r,dep,days){let t=0,closed=0;for(let i=1;i<=days;i++){const v=snowDay(r,add(dep,i));if(!v)closed++;t+=v}return{v:Math.round(t/days),closed}}
-let LIVE=null,SCAN=null,lastList=[],CAL={},CALALL=null;
+function snow(r,dep,days){let t=0,closed=0;for(let i=1;i<=days;i++){const v=snowDay(r,add(dep,i));if(!v)closed++;t+=v}return{v:Math.round(t/days),closed,days}}
+let LIVE=null,SCAN=null,lastList=[],CAL={},CALALL=null,SORT='best';let DONE={};try{DONE=JSON.parse(localStorage.getItem('zdadski.done')||'{}')}catch(e){}
 const LC=/Wizz|Bluebird|Ryanair|easyJet/i;
 function liveFl(code,dep){const L=LIVE&&LIVE.fl&&LIVE.fl[code];if(!L)return null;if(!L.arr)L.arr=L.p.split(',').map(Number);const s0=D(L.s),i=Math.round((dep-s0)/864e5);if(i<-3||i>L.arr.length+2)return null;if(L.arr[i]>0)return{p:L.arr[i],d:dep,exact:true};for(let k=1;k<=4;k++)for(const j of[i-k,i+k])if(L.arr[j]>0)return{p:L.arr[j],d:add(s0,j),exact:false};return null}
 function flInfo(code){const L=LIVE&&LIVE.fl&&LIVE.fl[code];return L?L.f.map(x=>{const a=x.split('|');return{p:+a[0],air:a[1],dep:a[2],arr:a[3],dur:a[4],nobin:a[5]=='1'}}):[]}
@@ -444,10 +452,10 @@ const PASSURL={valthorens:'https://www.valthorens.com',lesmenuires:'https://www.
 const GWEN={SOF:'Sofia',TBS:'Tbilisi',GVA:'Geneva',MXP:'Milan Malpensa',MUC:'Munich',SZG:'Salzburg',VRN:'Verona',VCE:'Venice',BCN:'Barcelona',ZRH:'Zurich',OTP:'Bucharest',KRK:'Krakow',BEG:'Belgrade'};
 const RENT_SKISET=['FR','IT','AT','CH','AD','ES'];
 function bookL(j,r,q,c,tier){const e=encodeURIComponent,d1=iso(q.dep),d2=iso(add(q.dep,q.n)),g=c.gw.code,A=(u,t)=>`<a class="bk" href="${u}" target="_blank" rel="noopener">${t} ↗</a>`;
- if(j==0)return A(`https://www.google.com/travel/flights?q=${e(`Nonstop flights to ${g} from TLV on ${d1} through ${d2}`)}&curr=ILS&hl=iw`,'להזמנת הטיסה');
+ if(j==0)return A(`https://www.google.com/travel/flights?q=${e(`Nonstop flights to ${g} from TLV on ${d1} through ${d2} for ${Math.min(q.ad,9)} adult${q.ad>1?'s':''}${q.kd&&q.ad<9?` and ${Math.min(q.kd,9-q.ad)} child${q.kd>1?'ren':''}`:''}`)}&curr=ILS&hl=iw`,'להזמנת הטיסה');
  if(j==1){const T={GVA:[['Alpybus','https://www.alpybus.com'],['Ben\'s Bus','https://www.bensbus.co.uk']],ZRH:[['רכבת SBB','https://www.sbb.ch']],MXP:[['רכבת SBB','https://www.sbb.ch'],['Trenitalia','https://www.trenitalia.com']],MUC:[['רכבת ÖBB','https://www.oebb.at']],SZG:[['רכבת ÖBB','https://www.oebb.at']],VRN:[['FlixBus','https://www.flixbus.com']],VCE:[['FlixBus','https://www.flixbus.com']]}[g]||[['Kiwitaxi','https://kiwitaxi.com']];
   return [...T,['Hoppa','https://www.hoppa.com'],['HolidayTaxis','https://www.holidaytaxis.com']].map(([t,u])=>A(u,t)).join(' ')}
- if(j==2){const bk=`https://www.booking.com/searchresults.he.html?ss=${e(BKN[r.id]||r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}&no_rooms=1&selected_currency=ILS&order=price&nflt=${tier<2?'ht_id%3D201':'mealplan%3D9'}`;
+ if(j==2){const bk=`https://www.booking.com/searchresults.he.html?ss=${e(BKN[r.id]||r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}${'&age=8'.repeat(q.kd)}&no_rooms=1&selected_currency=ILS&order=price&nflt=${tier<2?'ht_id%3D201':'mealplan%3D9'}`;
   return A(bk,'Booking')+(tier<2?' '+A(`https://he.airbnb.com/s/${e(r.en)}/homes?checkin=${d1}&checkout=${d2}&adults=${q.ad}&children=${q.kd}&currency=ILS`,'Airbnb'):'')}
  if(j==4&&r.id=='cortina')return A('https://www.dolomitisuperski.com','לרכישת סקי פס (דולומיטי סופרסקי)');
  if(j==4)return PASSURL[r.id]?A(PASSURL[r.id],'לרכישת סקי פס באתר הרשמי'):A(`https://www.google.com/search?q=${e(r.en+' ski pass buy online')}`,'לרכישת סקי פס');
@@ -471,7 +479,7 @@ function readQ(){
  const sel=$('days'),prev=+(sel.dataset.v||sel.value||0),def=n<=4?n:n-1;
  sel.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}</option>`).join('');
  sel.value=prev&&prev<=n?prev:def;sel.dataset.v=sel.value;
- return{dep,ret,n,bag:$('bag').checked,days:+sel.value,ad:Math.max(1,+$('ad').value||1),kd:Math.max(0,+$('kd').value||0),lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:+$('pr').value,flex:+$('fx').value,bd:+$('bd').value||0,fx:+$('fxr').value||3.6}
+ return{dep,ret,n,bag:$('bag').checked,days:+sel.value,ad:Math.min(12,Math.max(1,+$('ad').value||1)),kd:Math.min(8,Math.max(0,+$('kd').value||0)),lv:$('lv').value,sp:$('sp').value,gear:$('gear').value,pr:+$('pr').value,flex:+$('fx').value,bd:+$('bd').value||0,fx:+$('fxr').value||3.6}
 }
 
 function evalAll(q){
@@ -481,9 +489,10 @@ function evalAll(q){
  if(!list.length)return list;
  const minpp=Math.min(...list.map(x=>x.main.pp));
  for(const x of list){const fit=x.r.lv.includes(q.lv)?1:.4;
-  x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+Math.min(8,x.r.km/25)+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?30:0);
+  x.score=minpp/x.main.pp*50+x.s.v*.3+fit*10+Math.min(8,x.r.km/25)+(q.sp&&q.sp!='ski'&&SBN[x.r.id]?6:0)+Math.max(0,10-x.main.gw.h*2.5)-(x.s.closed?(x.s.closed>=x.s.days?100:30):0);
   x.over=q.bd&&x.main.pp>q.bd}
- list.sort((a,b)=>(a.over-b.over)||(b.score-a.score));
+ const SK={best:(a,b)=>b.score-a.score,price:(a,b)=>a.main.pp-b.main.pp,snow:(a,b)=>b.s.v-a.s.v,near:(a,b)=>(a.main.gw.h-b.main.gw.h)||(a.main.pp-b.main.pp)}[SORT]||((a,b)=>b.score-a.score);
+ list.sort((a,b)=>(a.over-b.over)||((a.s.closed>=a.s.days)-(b.s.closed>=b.s.days))||SK(a,b));
  return list;
 }
 
@@ -495,9 +504,9 @@ function links(r,q,gwc,tier){
   ['Google Flights',`https://www.google.com/travel/flights?q=${e(`Flights to ${gwc} from TLV on ${d1} through ${d2}`)}`],
   ['Skyscanner',`https://www.skyscanner.co.il/transport/flights/tlv/${gwc.toLowerCase()}/${yy(q.dep)}/${yy(ret)}/?adultsv2=${q.ad}${q.kd?'&childrenv2='+Array(q.kd).fill(8).join('%7C'):''}`]];
  if(tier<2){L.push(['Airbnb',`https://he.airbnb.com/s/${e(r.en)}/homes?checkin=${d1}&checkout=${d2}&adults=${q.ad}&children=${q.kd}&currency=ILS`]);
-  L.push(['דירות ב-Booking',`https://www.booking.com/searchresults.he.html?ss=${e(r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}&nflt=ht_id%3D201`]);
+  L.push(['דירות ב-Booking',`https://www.booking.com/searchresults.he.html?ss=${e(r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}${'&age=8'.repeat(q.kd)}&nflt=ht_id%3D201`]);
   L.push(['Vrbo',`https://www.vrbo.com/search?destination=${e(r.en)}&startDate=${d1}&endDate=${d2}&adults=${q.ad}`]);L.push(['דירות נופש (Google)',gs(`${r.en} ski apartment rental ${d1}`)])}
- else L.push(['מלונות ב-Booking',`https://www.booking.com/searchresults.he.html?ss=${e(r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}&nflt=class%3D${tier==2?3:4}%3Bmealplan%3D9`]);
+ else L.push(['מלונות ב-Booking',`https://www.booking.com/searchresults.he.html?ss=${e(r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}${'&age=8'.repeat(q.kd)}&nflt=class%3D${tier==2?3:4}%3Bmealplan%3D9`]);
  L.push(['שאטל מהשדה',gs(`${GW[gwc].n} airport transfer ${r.en} shuttle`)]);
  L.push(['סקי פס אונליין',gs(`${r.en} ski pass online 2026/27 price`)]);
  L.push(['השכרת ציוד אונליין',gs(`${r.en} ski rental online booking discount`)]);
@@ -505,7 +514,7 @@ function links(r,q,gwc,tier){
  return L.map(([t,u])=>`<a href="${u}" target="_blank" rel="noopener">${t}</a>`).join('');
 }
 const snowCol=v=>v>=80?'#127a3e':v>=65?'#7fb800':v>=50?'#f2b134':'#d62839';
-const snowHtml=s=>`<span class="snow">שלג <span class="m"><i style="width:${s.v}%;background:${snowCol(s.v)}"></i></span><b>${s.v}</b>${s.closed?' <span class="flag">אתר סגור בחלק מהימים</span>':''}</span>`;
+const snowHtml=s=>`<span class="snow">שלג <span class="m"><i style="width:${s.v}%;background:${snowCol(s.v)}"></i></span><b>${s.v}</b>${s.closed?` <span class="flag">${s.closed>=s.days?'סגור בתאריכים האלה':'אתר סגור בחלק מהימים'}</span>`:''}</span>`;
 
 /* ---------- RENDER ---------- */
 const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
@@ -515,7 +524,7 @@ function flTable(code,q,xf){const fs=xf?xf.map(x=>{const a=x.split('|');return{p
  const seen=new Set();const rows=fs.filter(f=>{const k=f.air+f.dep;if(seen.has(k))return false;seen.add(k);return true}).slice(0,4).map(f=>`<tr><td>${esc(f.air)}</td><td class="n">המראה <b>${t24(f.dep)}</b> · נחיתה <b>${t24(f.arr)}</b></td><td class="n">${esc(f.dur.replace(' hr',' ש\'').replace(' min',' ד\''))}</td><td>${f.nobin||LC.test(f.air)?'תיק קטן בלבד; טרולי ומזוודה בתשלום':'טרולי כלול לרוב; מזוודה לפי סוג הכרטיס'}</td><td class="n">${nis(f.p)}</td></tr>`).join('');
  return `<div class="sub">${xf?'טיסות ישירות לתאריך היציאה שלך (שעות הלוך)':'טיסות ישירות לדוגמה מהסריקה (שעות הלוך; לוח הזמנים חוזר בדרך כלל כל שבוע)'}</div><div class="scroll"><table class="brk"><thead><tr><th>חברה</th><th class="n">שעות טיסת ההלוך</th><th class="n">משך</th><th>כבודה במחיר</th><th class="n">מחיר הלוך-חזור לאדם</th></tr></thead><tbody>${rows}</tbody></table></div>`}
 function stayList(x,q){const c=x.main;if(!c.pick)return '';const ret=add(q.dep,q.n);
- const u=h=>h[5]=='a'?`https://he.airbnb.com/rooms/${h[4]}?check_in=${iso(q.dep)}&check_out=${iso(ret)}&adults=${q.ad}&children=${q.kd}&currency=ILS`:`https://www.booking.com/hotel/${h[4]}?checkin=${iso(q.dep)}&checkout=${iso(ret)}&group_adults=${q.ad}&group_children=${q.kd}&no_rooms=1&selected_currency=ILS`;
+ const u=h=>h[5]=='a'?`https://he.airbnb.com/rooms/${h[4]}?check_in=${iso(q.dep)}&check_out=${iso(ret)}&adults=${q.ad}&children=${q.kd}&currency=ILS`:`https://www.booking.com/hotel/${h[4]}?checkin=${iso(q.dep)}&checkout=${iso(ret)}&group_adults=${q.ad}&group_children=${q.kd}${'&age=8'.repeat(q.kd)}&no_rooms=1&selected_currency=ILS`;
  const rows=c.pick.c.map(h=>`<tr><td>${h[4]?`<a href="${u(h)}" target="_blank" rel="noopener">${esc(h[0])}</a>`:esc(h[0])}</td><td>${h[5]=='a'?'Airbnb':'Booking'}</td><td class="n">${h[2]?esc(h[2])+(h[5]=='a'?'/5':'/10'):'חדש'}</td><td class="n">${esc(h[3]||'')}</td><td class="n">${nis(h[1])}</td></tr>`).join('');
  const lbl=c.stExact?'לתאריכים ולהרכב שלך, מחיר לכל השהות':`לשבוע ${fd(D(LIVE.stay.ref[0]))}–${fd(D(LIVE.stay.ref[1]))} לזוג, הזולים עם דירוג גבוה`;
  return `<div class="sub">מקומות לינה שנמצאו (${lbl})${c.thin?' · <span class="flag">מעט זמינות</span>':''}</div><div class="scroll"><table class="brk"><thead><tr><th>מקום</th><th>אתר</th><th class="n">ציון</th><th class="n">למעלית</th><th class="n">מחיר</th></tr></thead><tbody>${rows}</tbody></table></div><p class="small" style="margin:4px 0 0">ב-Airbnb החיפוש כולל גם כפרים סמוכים; כדאי לבדוק את המרחק מהמעליות לפני הזמנה.</p>`}
@@ -534,7 +543,7 @@ function card(x,i,q){
    [0,sel<2?`ארוחות בוקר וערב מקניות בסופר ובישול, ומדי פעם ערב בחוץ. הערכה: ₪${FOOD[r.c]} לאדם ליום לפי רמת המחירים ב${CN[r.c]} (ילד: 70%)`:'כלול בחצי פנסיון'],
    [0,`${q.days} ימים · ${r.pass}€ ל-6 ימים (${r.pk||'הערכה'})`],
    [0,q.gear=='own'?`ציוד משלכם: דמי ציוד ספורט בטיסה, כ-${f.lc?'50':'20'}€ לכל כיוון לאדם (הערכה; לבדוק בחברת התעופה)`:`${q.days} ימים · ${q.sp=='sb'?'סנובורד ומגפיים':q.sp=='mix'?'סקי או סנובורד':'סקי, מגפיים ומקלות'}, כ-${Math.round(r.rent*(q.sp=='sb'?1.1:q.sp=='mix'?1.05:1))}€ ליום${sel==0?' בהזמנה מוקדמת אונליין':''}`]];
- const rows=SEG.map(([n,col],j)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-inline-end:6px"></i>${n} ${j<4&&j!=1&&j!=3?LB(det[j][0]):''}</td><td>${det[j][1]}${bookL(j,r,q,c,sel)?`<br>${bookL(j,r,q,c,sel)}`:''}</td><td class="n">${nis(c.parts[j])}</td></tr>`).join('');
+ const rows=SEG.map(([n,col],j)=>`<tr><td><i style="display:inline-block;width:10px;height:10px;border-radius:2px;background:${col};margin-inline-end:6px"></i>${n} ${j<4&&j!=1&&j!=3?LB(det[j][0]):''}</td><td>${det[j][1]}${bookL(j,r,q,c,sel)?`<br>${bookL(j,r,q,c,sel)}`:''}${j!=3?`<label class="done"><input type="checkbox" data-dk="${r.id}|${iso(q.dep)}|${j}" ${DONE[r.id+'|'+iso(q.dep)+'|'+j]?'checked':''}> הוזמן</label>`:''}</td><td class="n">${nis(c.parts[j])}</td></tr>`).join('');
  const xx={...x,main:c};
  return `<article class="card${x.over?' over':''}">
  <div class="ch"><h3><span class="rank">${i+1}</span>${r.n} <span class="small">${CN[r.c]}</span></h3>${snowHtml(x.s)}</div>
@@ -543,7 +552,7 @@ function card(x,i,q){
  <div class="tix">${tix}</div>
  <div class="lg"><span class="lgt">הפס הצבעוני מראה ממה מורכב המחיר:</span>${SEG.map(([n,col])=>`<span><i style="background:${col}"></i>${n}</span>`).join('')}</div>
  <details data-id="${r.id}"${openCards.has(r.id)?' open':''}><summary>פירוט "${TIERS[sel]}", טיסות, מקומות לינה וקישורים להזמנה <span class="small">(לחצו על סוג לינה אחר למעלה כדי להחליף)</span></summary>
- <div class="scroll"><table class="brk"><thead><tr><th>רכיב</th><th>מה כלול</th><th class="n">לכל הקבוצה (${P} ${P>1?'אנשים':'אדם'})</th></tr></thead><tbody>${rows}<tr><td><b>סה"כ</b></td><td>${nis(c.pp)} לאדם · חבילה מוכנה דומה (${c.agSrc}): ${nis(c.ag)} לכל הקבוצה${pkgSrc(r)}</td><td class="n"><b>${nis(c.tot)}</b></td></tr></tbody></table></div>
+ ${(()=>{const dn=[0,1,2,4,5].filter(j=>DONE[r.id+"|"+iso(q.dep)+"|"+j]).length;return `<div class="prog" data-pk="${r.id}|${iso(q.dep)}"><b>${dn} מתוך 5 הוזמנו</b><span class="pb"><i style="width:${dn*20}%"></i></span><span class="small">סמנו "הוזמן" אחרי כל הזמנה; זה נשמר אצלכם</span></div>`})()}<div class="scroll"><table class="brk"><thead><tr><th>רכיב</th><th>מה כלול</th><th class="n">לכל הקבוצה (${P} ${P>1?'אנשים':'אדם'})</th></tr></thead><tbody>${rows}<tr><td><b>סה"כ</b></td><td>${nis(c.pp)} לאדם · חבילה מוכנה דומה (${c.agSrc}): ${nis(c.ag)} לכל הקבוצה${pkgSrc(r)}</td><td class="n"><b>${nis(c.tot)}</b></td></tr></tbody></table></div>
  ${flTable(g.code,q,f.xf)}${stayList(xx,q)}
  <div class="links" style="margin-top:10px">${links(r,q,g.code,sel)}</div></details>
  </article>`;
@@ -604,7 +613,8 @@ function tipsFor(list,q,pts){
   else if(q.gear=='rent'&&q.days>=6)add_('info','השכרת סנובורד לשבוע','מגפיים משלכם עושים את ההבדל הכי גדול בנוחות. אפשר להביא רק מגפיים ולשכור קרש.')}
  // 5. warnings by season
  const s1=sd(q.dep),s2=sd(ret);
- if(top.s.v<55){const hi=list.filter(x=>x.s.v>=70).slice(0,3).map(x=>x.r.n).join(', ');add_('warn',`סיכון שלג ב${top.r.n} בתאריכים האלה`,hi?`אתרים גבוהים או עם קרחון בטוחים יותר: ${hi}.`:'')}
+ const shut=top.s.closed>=q.days;if(shut){const op=list.filter(x=>!x.s.closed).slice(0,3).map(x=>x.r.n).join(', ');add_('warn',`${top.r.n} סגור בתאריכים האלה`,`העונה שם נגמרת או מתחילה מחוץ לתאריכים שבחרת.${op?` אתרים פתוחים: ${op}.`:' בחרו מדינה אחרת או תאריכים אחרים.'}`)}
+ else if(top.s.v<55){const hi=list.filter(x=>x.s.v>=70).slice(0,3).map(x=>x.r.n).join(', ');add_('warn',`סיכון שלג ב${top.r.n} בתאריכים האלה`,hi?`אתרים גבוהים או עם קרחון בטוחים יותר: ${hi}.`:'')}
  if(top.main.thin)add_('warn',`מעט מקומות לינה פנויים ב${top.r.n}`,'כדאי לסגור לינה מהר, או לבדוק חבילה מוכנה שמחזיקה חדרים מראש.');
  if(between(s1,s2,1406,1507)&&list.slice(0,4).some(x=>x.r.c=='FR'))add_('warn','חופשות החורף בצרפת (6.2–7.3)','האתרים הצרפתיים עמוסים ויקרים. אוסטריה, איטליה ומזרח אירופה רגועים יותר.');
  if(between(s1,s2,1519,1528))add_('warn','פורים (23.3) ופסחא (28.3)','הטיסות מישראל מתייקרות. שבוע לפני או אחרי חוסך.');
@@ -615,7 +625,7 @@ function tipsFor(list,q,pts){
  if(q.pr<2&&list.slice(0,3).some(x=>x.r.c=='FR')&&q.n>=5&&!(q.dep.getDay()==6&&q.n==7))add_('info','בצרפת דירות מושכרות משבת לשבת','שבוע שמתחיל בשבת זול יותר ונותן יותר בחירה.');
  if(q.n<=4)add_('info','חופשה קצרה: עדיף שדה קרוב',"בורובץ (1.3 ש'), אנגלברג (1.3 ש'), פליין (1.3 ש').");
  if(q.bag&&g.f.lc)add_('info','מזוודה ב-Wizz Air בתשלום',`אם שוכרים ציוד באתר, אפשר אולי להסתפק בטרולי ולחסוך כ-${nis(g.f.bg)} לאדם.`);
- if(new Date()<=new Date(2026,11,14))add_('info','הזמנה מוקדמת בבורובץ עד 14.12','סקי פס 6 ימים ב-225.60€ במקום 279€.');
+ if(new Date()<=new Date(2026,11,14)&&list.slice(0,6).some(x=>x.r.id=='borovets'))add_('info','הזמנה מוקדמת בבורובץ עד 14.12','סקי פס 6 ימים ב-225.60€ במקום 279€.');
  add_('info','ביטוח עם הרחבת ספורט חורף',`ביטוח נסיעות רגיל לא מכסה פציעות ${q.sp=='ski'?'סקי':'סנובורד'}.`);
  return T;
 }
@@ -803,6 +813,9 @@ async function startScan(){const q=readQ(),k=keyOf(q),top=lastList.filter(x=>!x.
  try{const inp={trigger_id:TRIG,text:JSON.stringify(payload)};if(MCPX.callTool)await MCPX.callTool('Claude Code Remote','fire_trigger',inp);else await (await MCPX.server('Claude Code Remote')).fire_trigger(inp)}
  catch(e){$('scanSt').textContent='הסריקה המדויקת זמינה רק לבעל האפליקציה. המחירים כאן מתעדכנים פעמיים בשבוע, ובכל שורה בפירוט יש קישור שפותח את המחיר החי לתאריכים שלך.';$('scanBtn').disabled=false}}
 $('scanBtn').addEventListener('click',startScan);
+$('sortRow').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;SORT=b.dataset.s;$('sortRow').querySelectorAll('[data-s]').forEach(x=>x.setAttribute('aria-pressed',x==b));render()});
+$('res').addEventListener('change',e=>{const c=e.target.closest('[data-dk]');if(!c)return;const k=c.dataset.dk;if(c.checked)DONE[k]=1;else delete DONE[k];try{localStorage.setItem('zdadski.done',JSON.stringify(DONE))}catch(err){}
+ const [id,d]=k.split('|'),pr=c.closest('.card')?.querySelector(`.prog[data-pk="${id}|${d}"]`);if(pr){const dn=[0,1,2,4,5].filter(j=>DONE[id+'|'+d+'|'+j]).length;pr.querySelector('b').textContent=`${dn} מתוך 5 הוזמנו`;pr.querySelector('.pb i').style.width=dn*20+'%'}});
 (async()=>{try{const c=window.claude;if(c&&c.use){const [d,m]=await Promise.all([c.use('db').catch(()=>null),c.use('mcp').catch(()=>null)]);DBX=d;MCPX=m}}catch(e){}capsReady=true;if(DBX)watchKey(readQ());scanStatus();ofLoad()})();
 setTimeout(()=>{if(!capsReady){capsReady=true;scanStatus();ofLoad()}},12000);
 let fxTouched=false;
