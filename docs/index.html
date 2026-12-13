@@ -267,7 +267,7 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 </section>
 <section class="wrap band" style="padding-top:0" id="datesSec">
   <div class="maph"><h2 id="datesH">כמה עולה לצאת ביום אחר</h2><div class="mapctl" id="dvTog" role="group" aria-label="תצוגה"><button type="button" data-dv="cal" aria-pressed="true">לוח חודשי</button><button type="button" data-dv="cols" aria-pressed="false">עמודות</button></div></div>
-  <div class="selrow"><select id="sd" aria-label="יעד לגרף"></select><span class="small" id="sdNote"></span></div>
+  <div class="selrow"><select id="sd" aria-label="יעד לגרף"></select><select id="calTier" aria-label="סוג לינה בלוח"><option value="0">דירה זולה</option><option value="1">דירה טובה ליד המסלול</option><option value="2">מלון חצי פנסיון</option><option value="3">מלון מוביל, חצי פנסיון</option></select><span class="small" id="sdNote"></span></div>
   <div id="dvCal"><p class="small" id="calNote"></p><div class="cal" id="cal"></div></div>
   <div id="dvCols" hidden>
      <p class="small" id="stripWhat" style="margin:4px 0 0"></p>
@@ -520,7 +520,7 @@ const EU={"W":800,"H":501,"k":0.682,"sx":21.3277,"land":"M107,147l-6,2 -7,2 -5,-
 const LL={bansko:[41.83,23.49],borovets:[42.27,23.6],pamporovo:[41.65,24.69],gudauri:[42.48,44.48],bakuriani:[41.75,43.53],valthorens:[45.3,6.58],lesmenuires:[45.32,6.54],tignes:[45.47,6.91],valdisere:[45.45,6.98],courchevel:[45.41,6.63],meribel:[45.4,6.57],laplagne:[45.51,6.68],lesarcs:[45.57,6.8],les2alpes:[45.01,6.12],alpedhuez:[45.09,6.07],serrechevalier:[44.94,6.56],flaine:[46.01,6.69],avoriaz:[46.19,6.77],chamonix:[45.92,6.87],megeve:[45.86,6.62],laclusaz:[45.9,6.42],ischgl:[47.01,10.29],mayrhofen:[47.17,11.86],stanton:[47.13,10.27],lech:[47.21,10.14],saalbach:[47.39,12.64],zell:[47.32,12.8],kitzbuehel:[47.45,12.39],solden:[46.97,11.01],obergurgl:[46.87,11.03],badgastein:[47.11,13.13],schladming:[47.39,13.69],garmisch:[47.49,11.1],valgardena:[46.56,11.76],altabadia:[46.55,11.88],kronplatz:[46.74,11.95],cortina:[46.54,12.14],madonna:[46.23,10.83],tonale:[46.26,10.58],livigno:[46.54,10.14],bormio:[46.47,10.37],cervinia:[45.93,7.63],courmayeur:[45.79,6.97],milkyway:[44.96,6.88],zermatt:[46.02,7.75],saasfee:[46.11,7.93],verbier:[46.1,7.23],stmoritz:[46.5,9.84],davos:[46.8,9.84],grindelwald:[46.62,8.04],laax:[46.81,9.26],engelberg:[46.82,8.41],andorra:[42.54,1.73],palarinsal:[42.57,1.49],baqueira:[42.7,0.94],poiana:[45.59,25.55],sinaia:[45.35,25.55],zakopane:[49.3,19.95],jasna:[48.96,19.58],kopaonik:[43.29,20.81]};
 const GWLL={SOF:[42.7,23.41],TBS:[41.67,44.95],GVA:[46.24,6.11],MXP:[45.63,8.72],MUC:[48.35,11.79],SZG:[47.79,13],VRN:[45.4,10.89],VCE:[45.51,12.35],BCN:[41.3,2.08],ZRH:[47.46,8.55],OTP:[44.57,26.1],KRK:[50.08,19.78],BEG:[44.82,20.31]};
 const PXY=([la,lo])=>[(lo+10)*EU.k*EU.sx,(58.5-la)*EU.sx];
-let MAPSEL=null;const CMPSET=new Set();let ALERTS=[];
+let MAPSEL=null,CALTIER=null;const ct=q=>CALTIER==null?q.pr:CALTIER;const CMPSET=new Set();let ALERTS=[];
 
 function priceCol(t){t=Math.max(0,Math.min(1,t));const a=[[46,158,91],[242,177,52],[214,40,57]];const i=t<.5?0:1,f=t<.5?t*2:(t-.5)*2;const c=a[i].map((v,j)=>Math.round(v+(a[i+1][j]-v)*f));return `rgb(${c})`}
 const CNLL={BG:[42.75,25.2],GE:[42.15,43.5],FR:[46.8,2.3],AT:[47.6,14.6],IT:[42.6,12.9],AD:[42.35,1.5],CH:[46.75,8.1],RO:[46,24.7],PL:[52,19.3],SK:[48.75,19.5],RS:[43.9,20.8],ES:[40.2,-3.6],DE:[51,10.3]};
@@ -550,11 +550,11 @@ function mapTip(x,q){const t=$('mtip');if(!x){t.hidden=true;return}const c=x.mai
 function goCard(id){focus=id;if(!lastList.slice(0,5).some(x=>x.r.id==id))showAll=true;openCards.add(id);render();setTimeout(()=>{const d=document.querySelector(`details[data-id="${id}"]`);d&&d.closest('.card').scrollIntoView({behavior:'smooth',block:'start'})},60)}
 
 function drawCal(x,q){const el=$('cal');if(!el||!x)return;const t0=new Date();t0.setHours(0,0,0,0);
- let s=add(q.dep,-14);s=add(s,-s.getDay());const days=[];for(let i=0;i<42;i++){const d=add(s,i);const ok=d>=t0&&sd(d)>=1115&&sd(d)<=1625;days.push({d,c:ok?cost(x.r,q,d,q.pr):null,sn:ok?snow(x.r,d,q.days):null})}
+ let s=add(q.dep,-14);s=add(s,-s.getDay());const days=[];for(let i=0;i<42;i++){const d=add(s,i);const ok=d>=t0&&sd(d)>=1115&&sd(d)<=1625;days.push({d,c:ok?cost(x.r,q,d,ct(q)):null,sn:ok?snow(x.r,d,q.days):null})}
  const v=days.filter(o=>o.c&&!(o.sn.closed>=o.sn.days)).map(o=>o.c.pp);const lo=Math.min(...v),hi=Math.max(...v);
  el.innerHTML=DAYN.map(n=>`<span class="cw">${n}</span>`).join('')+days.map(o=>{const cur=+o.d==+q.dep;if(!o.c)return `<span class="cd na">${o.d.getDate()}</span>`;const shut=o.sn.closed>=o.sn.days;const col=shut?'#c9d0d8':priceCol((o.c.pp-lo)/Math.max(1,hi-lo));
   return `<button type="button" class="cd${cur?' cur':''}${o.c.pp==lo?' low':''}" data-d="${iso(o.d)}" style="--c:${col}" title="יציאה ${fd(o.d)}, חזרה ${fd(add(o.d,q.n))}: ${nis(o.c.pp)} לאדם${shut?' (האתר סגור)':''}"><b>${o.d.getDate()}.${o.d.getMonth()+1}</b><span>${Math.round(o.c.pp/100)/10}K</span></button>`}).join('');
- $('calNote').textContent=`${x.r.n}, ${TIERS[q.pr]}, ${q.n} לילות. כל משבצת = מחיר לאדם לכל החופשה ביציאה ביום הזה (K = אלף ₪). ירוק זול, אדום יקר. לחצו על יום כדי לבחור אותו.`}
+ $('calTier').value=ct(q);$('calNote').textContent=`${x.r.n}, ${TIERS[ct(q)]}, ${q.n} לילות. כל משבצת = מחיר לאדם לכל החופשה ביציאה ביום הזה (K = אלף ₪). ירוק זול, אדום יקר. לחצו על יום כדי לבחור אותו.`}
 
 function shareText(x,q){const c=x.main,r=x.r,g=c.gw.code,e=encodeURIComponent,d1=iso(q.dep),d2=iso(add(q.dep,q.n));
  return `ZDADSKI: חופשת סקי ב${r.n} (${CN[r.c]})\n${fd(q.dep)}–${fd(add(q.dep,q.n))}, ${q.n} לילות, ${q.ad} מבוגרים${q.kd?` ו-${q.kd} ילדים`:''}\n${TIERS[q.pr]}: ${nis(c.pp)} לאדם, הכל כלול (${nis(c.tot)} לכל הקבוצה)\nשלג ${x.s.v}/100 · טיסה ישירה ל${GW[g].n} · העברה ${c.gw.h} שעות\n\nטיסה: https://www.google.com/travel/flights?q=${e(`Nonstop flights to ${g} from TLV on ${d1} through ${d2}`)}\nלינה: https://www.booking.com/searchresults.he.html?ss=${e(BKN[r.id]||r.en)}&checkin=${d1}&checkout=${d2}&group_adults=${q.ad}&group_children=${q.kd}${'&age=8'.repeat(q.kd)}\nAirbnb: https://he.airbnb.com/s/${e(r.en)}/homes?checkin=${d1}&checkout=${d2}&adults=${q.ad}&children=${q.kd}\nסקי פס: ${PASSURL[r.id]||'https://www.google.com/search?q='+e(r.en+' ski pass')}`}
@@ -674,15 +674,15 @@ $('res').addEventListener('keydown',e=>{if((e.key=='Enter'||e.key==' ')&&e.targe
 $('res').addEventListener('toggle',e=>{const d=e.target;if(d.tagName=='DETAILS'&&d.dataset.id){if(d.open){openCards.add(d.dataset.id);if(focus!=d.dataset.id){focus=d.dataset.id;const q=readQ(),x=lastList.find(x=>x.r.id==focus);if(x){$('sd').value=focus;$('datesH').textContent=`כמה עולה לצאת ביום אחר: ${x.r.n}`;try{stripFor(x,q);drawCal(x,q)}catch(err){}}}}else openCards.delete(d.dataset.id)}},true);
 $('dvTog').addEventListener('click',e=>{const b=e.target.closest('[data-dv]');if(!b)return;const c=b.dataset.dv=='cal';$('dvCal').hidden=!c;$('dvCols').hidden=c;$('dvTog').querySelectorAll('[data-dv]').forEach(x=>x.setAttribute('aria-pressed',x==b))});
 
-function stripFor(x,q){
+function stripFor(x,q0){const q={...q0,pr:ct(q0)};const ret=q.pr==q0.pr?null:[];for(let o=-q0.flex;ret&&o<=q0.flex;o++){const d=add(q0.dep,o);if(sd(d)<1115)continue;ret.push({o,d,c:cost(x.r,q0,d,q0.pr),s:snow(x.r,d,q0.days)})}
  const pts=[];for(let o=-q.flex;o<=q.flex;o++){const d=add(q.dep,o);if(sd(d)<1115)continue;pts.push({o,d,c:cost(x.r,q,d,q.pr),s:snow(x.r,d,q.days)})}
- if(q.flex==0||pts.length<2){$('strip').innerHTML='<p class="small" style="align-self:center">בחר גמישות בתאריכים כדי לראות השוואה.</p>';$('lbls').innerHTML='';return pts}
+ if(q.flex==0||pts.length<2){$('strip').innerHTML='<p class="small" style="align-self:center">בחר גמישות בתאריכים כדי לראות השוואה.</p>';$('lbls').innerHTML='';return ret||pts}
  const mx=Math.max(...pts.map(p=>p.c.pp)),mn=Math.min(...pts.map(p=>p.c.pp));
  $('strip').innerHTML=pts.map(p=>`<button type="button" class="col${p.o==0?' cur':''}${p.c.pp==mn?' best':''}" data-o="${p.o}" aria-label="יציאה ${fd(p.d)} וחזרה ${fd(add(p.d,q.n))}: ${nis(p.c.pp)} לאדם לכל החופשה" title="יציאה ${fd(p.d)} · חזרה ${fd(add(p.d,q.n))} · ${nis(p.c.pp)} לאדם, הכל כלול"><span class="v">${nis(p.c.pp)}</span><span class="bar" style="height:${30+(p.c.pp-mn*.85)/(mx-mn*.85)*55}%"></span><span class="sn" style="background:${snowCol(p.s.v)}"></span></button>`).join('');
  $('lbls').innerHTML=pts.map(p=>`<span>${WD[p.d.getDay()]}<br>${fd(p.d)}</span>`).join('');
  $('sdNote').textContent=`${TIERS[q.pr]}, ${q.n} לילות`;
  $('stripWhat').textContent=`כל עמודה = מחיר לאדם לכל החופשה: יציאה ביום הזה וחזרה ${q.n} לילות אחר כך, כולל טיסה הלוך-חזור, העברות, לינה, סקי פס וציוד${q.pr<2?' ואוכל':''}. התאריך מתחת לעמודה הוא יום היציאה.`;
- return pts;
+ return ret||pts;
 }
 
 const DAYN=['ראשון','שני','שלישי','רביעי','חמישי','שישי','שבת'];
@@ -907,11 +907,12 @@ function render(){
  $('cmp').innerHTML=`<thead><tr><th>יעד</th><th class="n">לאדם, הכל כלול</th><th class="n">חבילה מוכנה</th><th class="n">שלג</th><th class="n">העברה</th><th>טיסה</th></tr></thead><tbody>${list.map(x=>`<tr data-id="${x.r.id}"><td>${x.r.n}</td><td class="n">${nis(x.main.pp)}</td><td class="n">${nis(x.main.agpp)}</td><td class="n" style="color:${snowCol(x.s.v)}">${x.s.v}</td><td class="n">${x.main.gw.h} ש'</td><td>${GW[x.main.gw.code].n}</td></tr>`).join('')}</tbody>`;
 }
 
-$('f').addEventListener('input',e=>{if(e.target.id=='days')$('days').dataset.v=$('days').value;if(e.target.id=='dep'||e.target.id=='ret'){const a=D($('dep').value),b=D($('ret').value);if(e.target.id=='dep'&&!(b>a))$('ret').value=iso(add(a,7))}render()});
+$('f').addEventListener('input',e=>{if(e.target.id=='pr')CALTIER=null;if(e.target.id=='days')$('days').dataset.v=$('days').value;if(e.target.id=='dep'||e.target.id=='ret'){const a=D($('dep').value),b=D($('ret').value);if(e.target.id=='dep'&&!(b>a))$('ret').value=iso(add(a,7))}render()});
 $('f').addEventListener('submit',e=>e.preventDefault());
 $('cc').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.more){$('ccMore').classList.toggle('open');drawCC();return}const c=b.dataset.c;countries.has(c)?countries.delete(c):countries.add(c);b.setAttribute('aria-pressed',countries.has(c));render()});
 $('ccMore').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const c=b.dataset.add;added.add(c);countries.add(c);drawCC();render()});
 $('sd').addEventListener('change',e=>{focus=e.target.value;render()});
+$('calTier').addEventListener('change',e=>{CALTIER=+e.target.value;render()});
 $('strip').addEventListener('click',e=>{const b=e.target.closest('.col');if(!b)return;const o=+b.dataset.o;if(!o)return;const q=readQ();$('dep').value=iso(add(q.dep,o));$('ret').value=iso(add(q.ret,o));render()});
 $('moreBtn').addEventListener('click',()=>{showAll=!showAll;render()});
 $('cmp').addEventListener('click',e=>{const t=e.target.closest('tr[data-id]');if(!t)return;focus=t.dataset.id;render();$('sd').scrollIntoView({behavior:'smooth',block:'center'})});
