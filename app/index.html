@@ -172,6 +172,7 @@ a{color:var(--blue2)}
 .lbls span{flex:1;font-size:11px;text-align:center;color:var(--mute);line-height:1.2}
 .legend{display:flex;flex-wrap:wrap;gap:14px;margin-top:10px;font-size:13px;color:var(--mute)}
 .legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-inline-end:5px}
+.cmp th.tsel,.cmp td.tsel{background:color-mix(in srgb,var(--acc,#1d6fd6) 10%,transparent);font-weight:700}.cmp td.tlow{color:#1a8a4a;font-weight:700}
 .selrow{display:flex;gap:10px;align-items:center;flex-wrap:wrap;margin-top:8px}
 .selrow select{font:16px Heebo,sans-serif;height:38px;border-radius:9px;border:1px solid var(--line);background:var(--card);color:var(--ink);padding:0 10px}
 </style>
@@ -278,7 +279,7 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 </section>
 <section class="wrap band" style="padding-top:0">
   <h2>כל היעדים בטבלה אחת</h2>
-  <p class="small">לפי סוג החבילה שבחרת. לחיצה על שורה מציגה את היעד בגרף התאריכים.</p>
+  <p class="small">מחיר לאדם לכל החופשה, הכל כלול (טיסה, העברות, לינה, סקי פס, ציוד, ובדירה גם אוכל), לכל אחד מסוגי הלינה. העמודה המודגשת היא הסוג שבחרת בחיפוש, וגם "חבילה מוכנה" מחושבת לפיו. ירוק = הכי זול בעמודה. לחיצה על שורה מציגה את היעד בגרף התאריכים.</p>
   <div class="scroll" style="overflow-x:auto"><table class="cmp" id="cmp"></table></div>
 </section>
 <section class="wrap band" style="padding-top:0" id="market">
@@ -904,7 +905,8 @@ function render(){
  $('res').innerHTML=shown.map((x,i)=>card(x,i,q)).join('');
  $('datesH').textContent=`כמה עולה לצאת ביום אחר: ${fx.r.n}`;try{drawMap(list,q)}catch(e){console.error(e)}try{drawCal(fx,q)}catch(e){console.error(e)}try{drawCmp(list,q)}catch(e){console.error(e)}
  $('moreBtn').style.display=list.length>5?'':'none';$('moreBtn').textContent=showAll?'הצג רק את 5 הראשונים':`הצג את כל ${list.length} היעדים`;
- $('cmp').innerHTML=`<thead><tr><th>יעד</th><th class="n">לאדם, הכל כלול</th><th class="n">חבילה מוכנה</th><th class="n">שלג</th><th class="n">העברה</th><th>טיסה</th></tr></thead><tbody>${list.map(x=>`<tr data-id="${x.r.id}"><td>${x.r.n}</td><td class="n">${nis(x.main.pp)}</td><td class="n">${nis(x.main.agpp)}</td><td class="n" style="color:${snowCol(x.s.v)}">${x.s.v}</td><td class="n">${x.main.gw.h} ש'</td><td>${GW[x.main.gw.code].n}</td></tr>`).join('')}</tbody>`;
+ const TH=['דירה זולה','דירה טובה','מלון חצי פנסיון','מלון מוביל'],mn=[0,1,2,3].map(j=>Math.min(...list.map(x=>x.t[j]?x.t[j].pp:1e9)));
+ $('cmp').innerHTML=`<thead><tr><th>יעד</th>${TH.map((h,j)=>`<th class="n${j==q.pr?' tsel':''}">${h}</th>`).join('')}<th class="n">חבילה מוכנה</th><th class="n">שלג</th><th class="n">העברה</th><th>טיסה</th></tr></thead><tbody>${list.map(x=>`<tr data-id="${x.r.id}"><td>${x.r.n}</td>${[0,1,2,3].map(j=>`<td class="n${j==q.pr?' tsel':''}${x.t[j]&&x.t[j].pp==mn[j]?' tlow':''}">${x.t[j]?nis(x.t[j].pp):'–'}</td>`).join('')}<td class="n">${nis(x.main.agpp)}</td><td class="n" style="color:${snowCol(x.s.v)}">${x.s.v}</td><td class="n">${x.main.gw.h} ש'</td><td>${GW[x.main.gw.code].n}</td></tr>`).join('')}</tbody>`;
 }
 
 $('f').addEventListener('input',e=>{if(e.target.id=='pr')CALTIER=null;if(e.target.id=='days')$('days').dataset.v=$('days').value;if(e.target.id=='dep'||e.target.id=='ret'){const a=D($('dep').value),b=D($('ret').value);if(e.target.id=='dep'&&!(b>a))$('ret').value=iso(add(a,7))}render()});
