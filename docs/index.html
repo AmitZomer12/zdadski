@@ -107,7 +107,7 @@ a{color:var(--blue2)}
 .scanbtn:disabled{opacity:.55;cursor:default}
 .scanst{font-size:14px;color:#e4effa}
 .chips{display:flex;flex-wrap:nowrap;gap:6px;overflow-x:auto;padding-bottom:4px;scrollbar-width:thin}
-.chips .chip{flex:none}
+.chips .chip{flex:none}.cpair{display:inline-flex;align-items:center;gap:2px;flex:none}.only{font:11px Heebo,sans-serif;border:0;background:rgba(255,255,255,.16);color:#e4effa;border-radius:999px;height:24px;padding:0 7px;cursor:pointer}.only:hover{background:rgba(255,255,255,.3)}.gorow{grid-column:1/-1;display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:4px}.gobtn{font:700 17px Heebo,sans-serif;background:#ffd23f;color:#0a2f5c;border:0;border-radius:12px;height:46px;padding:0 28px;cursor:pointer;box-shadow:0 2px 8px rgba(0,0,0,.2)}.gobtn:hover{background:#ffdd66}.gohint{color:#d6e6f7}
 .chip.add{border-style:dashed}
 .morec{display:none;flex-wrap:wrap;gap:6px;margin-top:8px;align-items:center}
 .morec.open{display:flex}
@@ -138,6 +138,7 @@ a{color:var(--blue2)}
       <label class="chk"><input type="checkbox" id="bag" checked><span>מזוודה 20 ק"ג לכל נוסע</span></label>
       <label class="chk" title="נכנס לחישוב רק אם זה חוסך ₪300 לאדם או יותר, או כשאין טיסה ישירה ביום הזה"><input type="checkbox" id="conn"><span>גם טיסות עם עצירה, כשזה זול יותר</span></label>
       <div style="grid-column:1/-1"><div style="font-size:14px;color:#e4effa;margin-bottom:4px">מדינות</div><div class="chips" id="cc"></div><div class="morec" id="ccMore"></div></div>
+      <div class="gorow"><button type="submit" class="gobtn">🔍 חיפוש</button><span class="small gohint">התוצאות מתעדכנות גם לבד בכל שינוי. לחיצה על מדינה מוסיפה או מורידה אותה; "רק" משאיר רק אותה.</span></div>
       <div class="scanbox" hidden><button type="button" id="scanBtn" class="scanbtn" hidden>חפש מחירים חיים לתאריכים האלה</button><span id="scanSt" class="scanst"></span></div>
     </form>
   </div>
@@ -250,7 +251,7 @@ summary{cursor:pointer;font-weight:500;color:var(--blue2);min-height:28px;font-s
 .rrow .n{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:500}
 .big{font-family:Rubik,sans-serif;font-size:clamp(18px,2.2vw,22px);line-height:1.2;margin-top:4px}
 </style>
-<section class="wrap band" style="padding-top:0">
+<section class="wrap band" style="padding-top:0" id="resSec">
   <div class="mapsec"><div class="maph"><h2>מפת היעדים</h2><div class="mapctl" role="group" aria-label="תצוגת מפה"><button type="button" data-v="eu">כל אירופה</button><button type="button" data-v="alps">האלפים</button><button type="button" data-v="in" aria-label="התקרבות">+</button><button type="button" data-v="out" aria-label="התרחקות">−</button></div></div>
   <p class="small">כל עיגול הוא אתר סקי, וצבעו לפי המחיר לאדם בחיפוש שלך. התקרבו עם + ו־−, גלגלת העכבר או צביטה, וגררו כדי לזוז. לחצו על אתר לפרטים, או על מדינה כדי להוסיף או להסיר אותה מהחיפוש.</p>
   <div class="mapbox"><svg id="map" role="img" aria-label="מפת אתרי הסקי באירופה לפי מחיר"></svg><div class="mtip" id="mtip" hidden></div></div><div class="mleg" id="mapLeg"></div></div>
@@ -580,7 +581,7 @@ const POP=['BG','GE','FR','AT','IT','AD','CH'],EXTRA=Object.keys(CN).filter(k=>!
 let savedFx=0,showAll=false,focus=null,countries=new Set(POP),added=new Set();
 try{const s=JSON.parse(localStorage.getItem(KEY)||'null');if(s){for(const k of ['dep','ret','ad','kd','lv','sp','gear','pr','fx','bd'])if(s[k]!=null)$(k).value=s[k];if(s.fxr){$('fxr').value=s.fxr;savedFx=1}if(s.bag!=null)$('bag').checked=s.bag;if(s.conn!=null)$('conn').checked=s.conn;if(s.cc2)countries=new Set(s.cc2);if(s.added)added=new Set(s.added);if(s.days)$('days').dataset.v=s.days}}catch(e){}
 function drawCC(){const shown=[...POP,...EXTRA.filter(k=>added.has(k))],rest=EXTRA.filter(k=>!added.has(k));
- $('cc').innerHTML=shown.map(k=>`<button type="button" class="chip" data-c="${k}" aria-pressed="${countries.has(k)}">${CN[k]}</button>`).join('')+(rest.length?`<button type="button" class="chip add" data-more="1" aria-expanded="${$('ccMore').classList.contains('open')}">+ עוד מדינות</button>`:'');
+ $('cc').innerHTML=shown.map(k=>`<span class="cpair"><button type="button" class="chip" data-c="${k}" aria-pressed="${countries.has(k)}">${CN[k]}</button><button type="button" class="only" data-only="${k}" aria-label="רק ${CN[k]}" title="לחפש רק ב${CN[k]}">רק</button></span>`).join('')+`<button type="button" class="chip all" data-all="1">כל המדינות</button>`+(rest.length?`<button type="button" class="chip add" data-more="1" aria-expanded="${$('ccMore').classList.contains('open')}">+ עוד מדינות</button>`:'');
  $('ccMore').innerHTML=rest.length?'<span>להוסיף לחיפוש:</span>'+rest.map(k=>`<button type="button" class="chip" data-add="${k}">+ ${CN[k]}</button>`).join(''):'';if(!rest.length)$('ccMore').classList.remove('open')}
 drawCC();
 
@@ -910,8 +911,8 @@ function render(){
 }
 
 $('f').addEventListener('input',e=>{if(e.target.id=='pr')CALTIER=null;if(e.target.id=='days')$('days').dataset.v=$('days').value;if(e.target.id=='dep'||e.target.id=='ret'){const a=D($('dep').value),b=D($('ret').value);if(e.target.id=='dep'&&!(b>a))$('ret').value=iso(add(a,7))}render()});
-$('f').addEventListener('submit',e=>e.preventDefault());
-$('cc').addEventListener('click',e=>{const b=e.target.closest('.chip');if(!b)return;if(b.dataset.more){$('ccMore').classList.toggle('open');drawCC();return}const c=b.dataset.c;countries.has(c)?countries.delete(c):countries.add(c);b.setAttribute('aria-pressed',countries.has(c));render()});
+$('f').addEventListener('submit',e=>{e.preventDefault();render();setTimeout(()=>$('resSec').scrollIntoView({behavior:'smooth',block:'start'}),50)});
+$('cc').addEventListener('click',e=>{const o=e.target.closest('[data-only]');if(o){countries=new Set([o.dataset.only]);drawCC();render();return}const b=e.target.closest('.chip');if(!b)return;if(b.dataset.all){countries=new Set([...POP,...EXTRA.filter(k=>added.has(k))]);drawCC();render();return}if(b.dataset.more){$('ccMore').classList.toggle('open');drawCC();return}const c=b.dataset.c;countries.has(c)?countries.delete(c):countries.add(c);b.setAttribute('aria-pressed',countries.has(c));render()});
 $('ccMore').addEventListener('click',e=>{const b=e.target.closest('[data-add]');if(!b)return;const c=b.dataset.add;added.add(c);countries.add(c);drawCC();render()});
 $('sd').addEventListener('change',e=>{focus=e.target.value;render()});
 $('calTier').addEventListener('change',e=>{CALTIER=+e.target.value;render()});
